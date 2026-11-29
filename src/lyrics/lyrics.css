@@ -1,0 +1,159 @@
+/*
+ * The lyrics widget's container. Copied from the clock's (src/clock/clock.css),
+ * which copies the visualizer's, so all three handle identically: a stage that
+ * fills the window, hover controls top-right, a resize grip bottom-right, and
+ * nothing drawn at rest except the words themselves.
+ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  color: #fff;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  transition: transform 220ms ease;
+}
+
+.stage.is-dragging {
+  transform: scale(1.015);
+}
+
+.words {
+  position: absolute;
+  inset: 0;
+}
+
+/*
+ * With nothing playing the widget draws nothing at all, which would leave no
+ * way to find it to move it. Hovering an empty box says where it is.
+ */
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.7);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  opacity: 0;
+  transition: opacity 180ms ease;
+  pointer-events: none;
+}
+
+.stage.is-empty:not(.is-locked):hover .placeholder {
+  opacity: 1;
+}
+
+/* ----------------------------------------------------------------- controls */
+
+.controls {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(-5px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+.stage:not(.is-locked):hover .controls {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.chip {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  transition: background 140ms ease, transform 140ms ease, color 140ms ease;
+}
+
+.chip:hover {
+  background: rgba(255, 255, 255, 0.20);
+  color: #fff;
+}
+
+.chip:active {
+  transform: scale(0.93);
+}
+
+.chip--quiet {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.chip svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --------------------------------------------------------------------- grip */
+
+.grip {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.45);
+  cursor: nwse-resize;
+  opacity: 0;
+  transition: opacity 180ms ease, color 140ms ease;
+  pointer-events: none;
+}
+
+.stage:not(.is-locked):hover .grip {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.grip:hover {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.grip svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}

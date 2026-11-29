@@ -1,0 +1,9 @@
+﻿node_modules/
+dist/
+build/
+*.exe
+*.zip
+*.mp4
+*.mov
+*.avi
+*.mkv

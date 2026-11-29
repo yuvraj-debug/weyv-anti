@@ -1,0 +1,17 @@
+{
+  "name": "weyv-ultra",
+  "version": "1.0.12",
+  "description": "Weyv Ultra: The Ultimate Desktop Music Visualizer & Widget Suite for Windows (VIP Lifetime Edition)",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron . --dev",
+    "pack": "node scripts/pack-and-deploy.js",
+    "dist": "node scripts/build-dist.js"
+  },
+  "author": "Weyv Ultra Team",
+  "license": "MIT",
+  "dependencies": {
+    "electron-updater": "^6.8.9",
+    "koffi": "^2.9.0"
+  }
+}

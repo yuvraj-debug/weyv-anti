@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' mediastream:; img-src 'self' data:;" />
+    <title>Weyv Fluid</title>
+    <link rel="stylesheet" href="../lyrics/lyrics.css" />
+    <link rel="stylesheet" href="fluid.css" />
+  </head>
+  <body>
+    <!-- The lyrics box's container: hover controls, a corner grip, nothing at rest. -->
+    <div class="stage" id="stage">
+      <canvas id="canvas"></canvas>
+
+      <div class="controls" id="controls">
+        <button type="button" class="chip chip--move" data-action="move" title="Drag to move">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" />
+          </svg>
+        </button>
+        <button type="button" class="chip" data-action="mode" title="Liquid, smoke or particles">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3c3.5 4.2 6 7.4 6 10.5a6 6 0 0 1-12 0C6 10.4 8.5 7.2 12 3z" />
+          </svg>
+        </button>
+        <button type="button" class="chip" data-action="settings" title="Fluid settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2" />
+            <path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" />
+          </svg>
+        </button>
+        <button type="button" class="chip" data-action="lock" title="Lock in place (unlock from the dashboard or tray)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="9" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+        </button>
+        <button type="button" class="chip chip--quiet" data-action="hide" title="Hide the fluid (turn it back on from the tray)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+
+      <button type="button" class="grip" id="grip" title="Drag to resize" aria-label="Resize">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M11 4L4 11M11 8l-3 3" /></svg>
+      </button>
+    </div>
+
+    <script src="../shared/presets.js"></script>
+    <script src="../renderer/pcm-analyser.js"></script>
+    <script src="../renderer/audio.js"></script>
+    <script src="../renderer/visualizers.js"></script>
+    <script src="../shared/cover-palette.js"></script>
+    <script src="../shared/live.js"></script>
+    <script src="sim.js"></script>
+    <script src="scene.js"></script>
+    <script src="fluid.js"></script>
+  </body>
+</html>

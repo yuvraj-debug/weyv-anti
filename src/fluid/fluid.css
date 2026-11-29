@@ -1,0 +1,25 @@
+/* The fluid box: the lyrics container (../lyrics/lyrics.css) plus a canvas. */
+
+#canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.stage {
+  cursor: crosshair;
+}
+
+.stage.is-locked {
+  cursor: default;
+}
+
+.chip--move {
+  cursor: grab;
+}
+
+.chip--move:active {
+  cursor: grabbing;
+}

@@ -1,0 +1,374 @@
+:root {
+  --tint: rgba(76, 46, 140, 0.3);
+  --glow: #a855f7;
+  --card-top: rgba(20, 20, 28, 0.80);
+  --card-bottom: rgba(10, 10, 15, 0.90);
+  --radius: 26px;
+  --inset: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  color: #fff;
+}
+
+/*
+ * The stage itself draws nothing and never clips: the visualizer is meant to
+ * float on the wallpaper, not sit in a box. The window is a little larger than
+ * the artwork so glow and shadow have room to fall off.
+ */
+.stage {
+  position: fixed;
+  inset: var(--inset);
+  transition: transform 220ms ease;
+}
+
+/*
+ * Optional surface behind the visualizer, off by default. It is a separate
+ * layer purely so `--backdrop` can fade the whole thing, shadow and all,
+ * without the rounded corners ever clipping the canvas.
+ */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  opacity: var(--backdrop, 0);
+  background:
+    radial-gradient(130% 110% at 50% -10%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02) 42%, rgba(255, 255, 255, 0) 68%),
+    linear-gradient(165deg, rgba(20, 20, 28, 0.86) 0%, rgba(10, 10, 15, 0.95) 100%);
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.45),
+    0 2px 10px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: opacity 260ms ease;
+  pointer-events: none;
+}
+
+/* Theme wash, on its own layer so theme changes cross-fade. */
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120% 100% at 50% 110%, var(--tint), rgba(0, 0, 0, 0) 72%);
+  transition: background 420ms ease;
+}
+
+.stage.is-dragging {
+  transform: scale(1.015);
+}
+
+/* Something to grab hold of while dragging, even with no backdrop. */
+.stage.is-dragging .backdrop {
+  opacity: calc(var(--backdrop, 0) + 0.28);
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* Follows the artwork's alpha, so it reads on light wallpapers without
+     drawing a rectangle behind it. */
+  filter: drop-shadow(0 2px 7px rgba(0, 0, 0, 0.5));
+}
+
+/* ----------------------------------------------------------------- controls */
+
+.controls {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(-5px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+.stage:not(.is-locked):hover .controls {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.chip {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  transition: background 140ms ease, transform 140ms ease, color 140ms ease;
+}
+
+.chip:hover {
+  background: rgba(255, 255, 255, 0.20);
+  color: #fff;
+}
+
+.chip:active {
+  transform: scale(0.93);
+}
+
+.chip--quiet {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.chip svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* -------------------------------------------------------------------- toast */
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translate(-50%, 6px);
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(8, 8, 12, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* --------------------------------------------------------------- now playing */
+
+/*
+ * Album art as a soft colour field behind the visualizer. The radial mask is
+ * what keeps it from reading as a rectangle — same idea as the canvas feather.
+ * It has to reach nothing well inside the stage: the field used to overhang
+ * the window, which cut the haze off in a faint straight edge on every side.
+ */
+.artfield {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(34px) saturate(1.35);
+  transition: opacity 700ms ease, background-image 400ms ease;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.55) 48%, rgba(0, 0, 0, 0.16) 70%, transparent 90%);
+  mask-image: radial-gradient(50% 50% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.55) 48%, rgba(0, 0, 0, 0.16) 70%, transparent 90%);
+}
+
+.artfield.is-visible {
+  opacity: 0.34;
+}
+
+.track {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 320ms ease, transform 320ms ease;
+  pointer-events: none;
+}
+
+.track.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/*
+ * Hovering is for the controls; the track steps aside so they never collide.
+ * A locked widget has no controls, so hovering it changes nothing at all.
+ */
+.stage:not(.is-locked):hover .track {
+  opacity: 0.35;
+}
+
+.track__art {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 9px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.track__art[hidden] {
+  display: none;
+}
+
+.track__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.track__line {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.track__line--title {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  color: #fff;
+}
+
+.track__line--artist {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.track__line > span {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Long titles drift across and back rather than being cut off. */
+.track__line.is-marquee > span {
+  animation: marquee 11s ease-in-out infinite;
+}
+
+@keyframes marquee {
+  0%, 12% { transform: translateX(0); }
+  48%, 60% { transform: translateX(var(--shift, 0px)); }
+  96%, 100% { transform: translateX(0); }
+}
+
+/* --------------------------------------------------------------------- grip */
+
+.grip {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.45);
+  cursor: nwse-resize;
+  opacity: 0;
+  transition: opacity 180ms ease, color 140ms ease;
+  pointer-events: none;
+}
+
+.stage:not(.is-locked):hover .grip {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.grip:hover {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.grip svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+
+/* ------------------------------------------------- now playing, by layout */
+
+/* Centred: cover above the text, the whole block on the middle line. */
+.track--centered {
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.track--centered .track__art {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+}
+
+.track--centered .track__text {
+  align-items: center;
+  max-width: 100%;
+}
+
+.track--centered .track__line--title {
+  font-size: 13px;
+}
+
+/* Cover: a larger sleeve, with the album line brought in beside it. */
+.track--cover .track__art {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+}
+
+.track--cover .track__line--title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.track--cover .track__line--artist {
+  font-size: 11.5px;
+}
+
+/* Text only: no sleeve at all, so the type can carry it. */
+.track--text .track__art {
+  display: none;
+}
+
+.track--text .track__line--title {
+  font-size: 13px;
+}

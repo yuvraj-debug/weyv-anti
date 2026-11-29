@@ -1,0 +1,9 @@
+/* The box visualizers: the lyrics container (../lyrics/lyrics.css) plus a canvas. */
+
+#canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}

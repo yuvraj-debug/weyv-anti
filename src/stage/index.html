@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' mediastream:; img-src 'self' data:;" />
+    <title>Weyv</title>
+    <link rel="stylesheet" href="stage.css" />
+  </head>
+  <body>
+    <!-- Backdrops that draw themselves, behind everything. -->
+    <canvas id="backdrop"></canvas>
+
+    <!-- Two cover layers so a new track cross-fades instead of cutting. -->
+    <div class="cover" id="coverA" aria-hidden="true"></div>
+    <div class="cover" id="coverB" aria-hidden="true"></div>
+    <div class="field" id="field" aria-hidden="true"></div>
+    <div class="scrim" aria-hidden="true"></div>
+
+    <div class="art" id="art" aria-hidden="true"><img id="artImage" alt="" /></div>
+
+    <!-- Album art mode: the cover large, its lights glowing. See artwork.js. -->
+    <canvas id="artwork"></canvas>
+
+    <!-- Its own layer: the visualizers feather their edges with destination-out
+         fills, which would erase anything drawn beneath them on that canvas. -->
+    <canvas id="ripples"></canvas>
+    <canvas id="canvas"></canvas>
+
+    <p class="empty" id="empty">Play something in Spotify, a browser tab or any media app</p>
+
+    <!-- Track and controls share one stack, so the visualizer can end above it. -->
+    <div class="bottom" id="bottom">
+    <header class="track" id="track">
+      <span class="track__title" id="trackTitle"></span>
+      <span class="track__artist" id="trackArtist"></span>
+      <span class="track__source" id="trackSource"></span>
+    </header>
+
+    <nav class="controls" id="controls">
+      <div class="controls__media">
+        <button type="button" class="control" data-action="previous" title="Previous (←)" aria-label="Previous">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14" /><path d="M18 5.5v13L9 12z" fill="currentColor" /></svg>
+        </button>
+        <button type="button" class="control control--main" data-action="play-pause" id="playPause" title="Play / pause (Space)" aria-label="Play or pause">
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13" /></svg>
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor" /></svg>
+        </button>
+        <button type="button" class="control" data-action="next" title="Next (→)" aria-label="Next">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14" /><path d="M6 5.5v13L15 12z" fill="currentColor" /></svg>
+        </button>
+      </div>
+      <div class="controls__view">
+        <button type="button" class="control control--small" data-action="mode" title="Visualizer / album art (A)" aria-label="Switch between visualizer and album art">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="2" /><circle cx="15" cy="9" r="1.6" fill="currentColor" stroke="none" /><path d="M4.5 16.5l4.5-4.5 6 6" /></svg>
+        </button>
+        <button type="button" class="control control--small" data-action="style" title="Change visualizer (V)" aria-label="Change visualizer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14v5M9.5 8v11M14.5 4v15M19 11v8" /></svg>
+        </button>
+        <button type="button" class="control control--small" data-action="theme" title="Change colours (C)" aria-label="Change colours">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16" fill="currentColor" stroke="none" /></svg>
+        </button>
+        <button type="button" class="control control--small" data-action="exit" title="Exit full screen (Esc)" aria-label="Exit full screen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
+        </button>
+      </div>
+    </nav>
+    </div>
+
+    <div class="toast" id="toast" aria-live="polite"></div>
+
+    <script src="../shared/presets.js"></script>
+    <script src="../shared/cover-palette.js"></script>
+    <script src="../renderer/pcm-analyser.js"></script>
+    <script src="../renderer/audio.js"></script>
+    <script src="../renderer/visualizers.js"></script>
+    <script src="backgrounds.js"></script>
+    <script src="artwork.js"></script>
+    <script src="stage.js"></script>
+  </body>
+</html>

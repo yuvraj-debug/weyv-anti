@@ -1,0 +1,124 @@
+/*
+ * The desktop clock's face; see face.js. Shared by the clock window and the
+ * dashboard preview. Everything sizes from --clock-size, and there is no
+ * container: the text sits straight on the wallpaper.
+ */
+
+.clockface {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-family: var(--clock-font);
+  font-stretch: var(--clock-stretch);
+  font-weight: var(--clock-weight);
+  letter-spacing: var(--clock-tracking);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--clock-color);
+}
+
+.clockface.is-center {
+  align-items: center;
+  text-align: center;
+}
+
+.clockface.is-right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+/* Gradient ink is clipped to each line of text on its own. */
+.clockface.is-gradient .clockface__ink {
+  background: var(--clock-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ------------------------------------------------------------------ digital */
+
+.clockface__time {
+  font-size: calc(var(--clock-size) * 1.25);
+  letter-spacing: calc(var(--clock-tracking) - 0.02em);
+}
+
+.clockface__seconds {
+  font-size: 0.45em;
+  opacity: 0.7;
+  margin-left: 0.08em;
+}
+
+.clockface__meridiem {
+  font-size: 0.3em;
+  font-weight: min(900, calc(var(--clock-weight) + 200));
+  letter-spacing: 0.08em;
+  margin-left: 0.3em;
+  opacity: 0.75;
+}
+
+.clockface__date {
+  margin-top: calc(var(--clock-size) * 0.14);
+  font-size: calc(var(--clock-size) * 0.24);
+  font-weight: min(900, calc(var(--clock-weight) + 200));
+  letter-spacing: calc(var(--clock-tracking) + 0.12em);
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* ------------------------------------------------------------------ stacked */
+
+.clockface--stacked .clockface__date {
+  margin: 0 0 calc(var(--clock-size) * 0.1);
+}
+
+.clockface__stack {
+  font-size: calc(var(--clock-size) * 1.9);
+  line-height: 0.88;
+  letter-spacing: calc(var(--clock-tracking) - 0.03em);
+}
+
+.clockface__stack-seconds {
+  margin-top: calc(var(--clock-size) * 0.1);
+  font-size: calc(var(--clock-size) * 0.5);
+  opacity: 0.7;
+}
+
+/* ------------------------------------------------------------------ minimal */
+
+.clockface__line {
+  font-size: calc(var(--clock-size) * 0.42);
+}
+
+/* -------------------------------------------------------------------- words */
+
+.clockface__word {
+  font-size: calc(var(--clock-size) * 0.72);
+  line-height: 1.08;
+}
+
+.clockface__word.is-lead {
+  font-size: calc(var(--clock-size) * 0.4);
+  opacity: 0.7;
+}
+
+.clockface__word.is-strong {
+  font-weight: var(--clock-strong-weight);
+}
+
+.clockface--words .clockface__date {
+  margin-top: calc(var(--clock-size) * 0.22);
+}
+
+/* ------------------------------------------------------------------- analog */
+
+.clockface__dial {
+  display: block;
+  width: calc(var(--clock-size) * 2.8);
+  height: calc(var(--clock-size) * 2.8);
+  overflow: visible;
+}
+
+.clockface--analog .clockface__date {
+  margin-top: calc(var(--clock-size) * 0.26);
+}

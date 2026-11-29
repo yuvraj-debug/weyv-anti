@@ -1,0 +1,12 @@
+
+[14780:1113/144801.054:WARNING:notify_icon.cc(59)] Unable to create status tray icon.
+[14780:1113/144801.056:WARNING:notify_icon.cc(140)] Error setting status tray icon image
+[14780:1113/144801.056:WARNING:notify_icon.cc(156)] Unable to set tooltip for status tray icon
+[14780:1113/144801.059:WARNING:notify_icon.cc(156)] Unable to set tooltip for status tray icon
+[14780:1113/144801.062:WARNING:notify_icon.cc(156)] Unable to set tooltip for status tray icon
+[layer] wallpaper layer unavailable, falling back to bottom-most
+[14780:1113/144801.250:WARNING:notify_icon.cc(156)] Unable to set tooltip for status tray icon
+[14780:1113/144801.874:WARNING:notify_icon.cc(156)] Unable to set tooltip for status tray icon
+[14780:1113/144801.925:WARNING:notify_icon.cc(156)] Unable to set tooltip for status tray icon
+[14780:1113/144803.831:INFO:CONSOLE(1227)] "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently", source: file:///C:/Users/yuvraj/AppData/Local/Programs/weyv/resources/app.asar/src/boxviz/scenes.js (1227)
+[14780:1113/144803.897:INFO:CONSOLE(1227)] "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently", source: file:///C:/Users/yuvraj/AppData/Local/Programs/weyv/resources/app.asar/src/boxviz/scenes.js (1227)

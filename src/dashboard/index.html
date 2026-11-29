@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' mediastream:; img-src 'self' data:;" />
+    <title>Weyv</title>
+    <link rel="stylesheet" href="../clock/face.css" />
+    <link rel="stylesheet" href="../lyrics/view.css" />
+    <link rel="stylesheet" href="../info/info.css" />
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <header class="titlebar">
+      <div class="titlebar__brand">
+        <img class="mark" src="../../assets/logo.svg" alt="" aria-hidden="true" />
+        <span class="titlebar__name">Weyv Ultra</span>
+        <span class="titlebar__badge" id="running">on the desktop</span>
+      </div>
+      <button type="button" class="updatepill" id="updatePill" hidden>
+        <span class="updatepill__dot" aria-hidden="true"></span>
+        <span id="updatePillText">Update ready</span>
+        <strong>Restart</strong>
+      </button>
+      <div class="propill propill--vip" id="proPill">★ VIP LIFETIME</div>
+      <div class="titlebar__actions">
+        <button type="button" class="winbtn" id="minimize" title="Minimize" aria-label="Minimize">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" /></svg>
+        </button>
+        <button type="button" class="winbtn winbtn--close" id="close" title="Close" aria-label="Close">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="shell shell--wide">
+      <nav class="rail" id="rail">
+        <button type="button" class="rail__item is-active" data-target="widgets">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2" /><rect x="13" y="3.5" width="7.5" height="7.5" rx="2" /><rect x="3.5" y="13" width="7.5" height="7.5" rx="2" /><rect x="13" y="13" width="7.5" height="7.5" rx="2" /></svg>
+          <span>Widgets</span>
+        </button>
+        <button type="button" class="rail__item" data-target="audio">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M17 8a5 5 0 0 1 0 8" /></svg>
+          <span>Audio</span>
+        </button>
+        <button type="button" class="rail__item" data-target="stage">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9V5.5a2 2 0 0 1 2-2H9M15 3.5h3.5a2 2 0 0 1 2 2V9M20.5 15v3.5a2 2 0 0 1-2 2H15M9 20.5H5.5a2 2 0 0 1-2-2V15" /><circle cx="12" cy="12" r="2.6" /></svg>
+          <span>Full screen</span>
+        </button>
+        <button type="button" class="rail__item" data-target="profiles">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z" /><path d="M3.5 12l8.5 4.5 8.5-4.5" /><path d="M3.5 16l8.5 4.5 8.5-4.5" /></svg>
+          <span>Profiles</span>
+        </button>
+        <button type="button" class="rail__item" data-target="saver">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2" /><path d="M8 20.5h8M12 17v3.5" /></svg>
+          <span>Screen saver</span>
+        </button>
+        <button type="button" class="rail__item" data-target="system">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" /></svg>
+          <span>System</span>
+        </button>
+        <!-- Weyv Pro, pinned above Discord: buy, start the free trial, or see how long the trial has left. Hidden once Pro is owned. -->
+        <div class="railpro" id="railPro" hidden>
+          <div class="railpro__head">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.4 5.1 5.6.7-4.1 3.9 1 5.5L12 16l-4.9 2.7 1-5.5L4 9.3l5.6-.7z" /></svg>
+            <strong id="railProTitle">Weyv Pro</strong>
+          </div>
+          <p class="railpro__text" id="railProText">Every widget, one payment.</p>
+          <button type="button" class="railpro__buy" data-pro-buy>Get Pro · $9.99</button>
+          <button type="button" class="railpro__link" id="railProTrial" data-pro-trial>or try free for 7 days</button>
+        </div>
+        <!-- Opens in the browser: the dashboard's window-open handler hands target=_blank links to the shell. -->
+        <a class="rail__item rail__item--discord" href="https://discord.gg/jBQrSU6XeD" target="_blank" rel="noopener" title="Get help and share your setups">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5c-1.6.3-3 .8-4.2 1.6C2.6 9.8 2 12.6 2.2 15.8c1.4 1.1 2.9 1.9 4.6 2.4l1.1-1.8M15.5 5.5c1.6.3 3 .8 4.2 1.6 1.7 2.7 2.3 5.5 2.1 8.7-1.4 1.1-2.9 1.9-4.6 2.4l-1.1-1.8M7 16.2c3.2 1.4 6.8 1.4 10 0M8.5 5.5l.5 1.2c2-.4 4-.4 6 0l.5-1.2" /><circle cx="9" cy="12.3" r="1.2" /><circle cx="15" cy="12.3" r="1.2" /></svg>
+          <span>Discord</span>
+        </a>
+      </nav>
+
+      <div class="content" id="content">
+        <!-- --------------------------------------------------------- widgets -->
+        <section class="panel" id="widgets" data-rail="widgets">
+          <h2 class="panel__title">Widgets</h2>
+          <p class="panel__hint">Everything Weyv puts on your desktop. Pick one to customize it.</p>
+          <div class="widgets" id="widgetGrid"></div>
+        </section>
+
+        <!-- ------------------------------------------------------ visualizer -->
+        <section class="panel" id="visualizer" data-rail="widgets" data-preview hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Visualizer</h1>
+          </div>
+
+
+          <h2 class="panel__title">Style</h2>
+          <p class="panel__hint">Pick a look. Each tile is live — they all react to what is playing right now.</p>
+          <div class="styles" id="styles"></div>
+
+          <h2 class="panel__title">Colour</h2>
+          <p class="panel__hint">Six presets, or mix your own and the gradient is built around it.</p>
+          <div class="swatches" id="swatches"></div>
+          <div class="accent" id="accentRow">
+            <label class="accent__label" for="accent">Accent colour</label>
+            <input type="color" id="accent" class="accent__input" value="#a855f7" />
+            <output class="accent__value" id="accentValue">#a855f7</output>
+          </div>
+
+          <h2 class="panel__title">Detail</h2>
+          <div class="fields">
+            <div class="field" data-setting="density">
+              <div class="field__head"><label for="density">Density</label><output id="densityValue">100%</output></div>
+              <input type="range" id="density" min="0.5" max="1.6" step="0.05" />
+              <p class="field__hint">How many bars or spokes are drawn.</p>
+            </div>
+            <div class="field" data-setting="cardOpacity">
+              <div class="field__head"><label for="cardOpacity">Backdrop</label><output id="cardOpacityValue">0%</output></div>
+              <input type="range" id="cardOpacity" min="0" max="1" step="0.02" />
+              <p class="field__hint">Off by default, so the visualizer floats straight on your wallpaper. Raise it if you want a surface behind it.</p>
+            </div>
+          </div>
+
+          <h2 class="panel__title">Now playing card</h2>
+          <div class="segmented" id="trackStyle"></div>
+
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="visualizerGlow" /><span class="toggle__track"></span><span class="toggle__text"><strong>Glow</strong><em>Bloom around the visualizer, brighter on beats</em></span></label>
+            <label class="toggle"><input type="checkbox" id="showTrack" /><span class="toggle__track"></span><span class="toggle__text"><strong>Now playing</strong><em>Track and album art along the bottom</em></span></label>
+            <label class="toggle"><input type="checkbox" id="artBackdrop" /><span class="toggle__track"></span><span class="toggle__text"><strong>Album art glow</strong><em>Blend the cover art into the visualizer as a colour field</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Where it lives</h2>
+          <p class="panel__hint">On the desktop is the real widget behaviour: behind every window, out of Alt-Tab, and it survives Win+D.</p>
+          <div class="cards" id="layers"></div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="segmented" id="sizes"></div>
+
+          <div class="fields fields--spaced">
+            <div class="field" data-setting="customWidth">
+              <div class="field__head"><label for="customWidth">Width</label><output id="customWidthValue">380 px</output></div>
+              <input type="range" id="customWidth" min="150" max="2560" step="10" />
+            </div>
+            <div class="field" data-setting="customHeight">
+              <div class="field__head"><label for="customHeight">Height</label><output id="customHeightValue">380 px</output></div>
+              <input type="range" id="customHeight" min="150" max="1440" step="10" />
+            </div>
+          </div>
+          <p class="panel__hint">Or drag the corner grip on the widget itself.</p>
+
+          <h2 class="panel__title">Window</h2>
+          <div class="fields">
+            <div class="field" data-setting="opacity">
+              <div class="field__head"><label for="opacity">Overall opacity</label><output id="opacityValue">100%</output></div>
+              <input type="range" id="opacity" min="0.2" max="1" step="0.02" />
+            </div>
+          </div>
+
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="locked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock widget</strong><em>Fixes it in place and hides the buttons and resize corner on hover</em></span></label>
+          </div>
+
+          <div class="row">
+            <button type="button" class="button" id="resetPosition">Reset position</button>
+            <button type="button" class="button" id="reveal">Show me where it is</button>
+          </div>
+        </section>
+
+        <!-- ----------------------------------------------------------- audio -->
+        <section class="panel" id="audio" data-rail="audio" data-preview hidden>
+          <h2 class="panel__title">Source</h2>
+          <p class="panel__hint">System audio captures whatever is playing — Spotify, a browser tab, a game.</p>
+
+          <div class="meter">
+            <div class="meter__head">
+              <span class="meter__status" id="audioStatus">Connecting…</span>
+              <span class="meter__rate" id="audioRate"></span>
+            </div>
+            <div class="meter__track"><div class="meter__fill" id="meterFill"></div></div>
+            <div class="meter__scale"><span>quiet</span><span>loud</span></div>
+          </div>
+
+          <div class="cards cards--list" id="sources"></div>
+
+          <h2 class="panel__title">Sound Reactive Studio</h2>
+          <p class="panel__hint">Test visualizers instantly with live electronic beats & arpeggios right now without needing external music playing.</p>
+          <div class="test-studio" style="display:flex; align-items:center; gap:12px; margin-bottom:24px; padding:14px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius);">
+            <button type="button" class="btn btn--synth" id="btnTestSynth" style="display:inline-flex; align-items:center; gap:8px; padding:9px 18px; border-radius:8px; background:linear-gradient(135deg, #a855f7, #6366f1); color:#fff; border:0; font-weight:600; cursor:pointer; box-shadow: 0 0 16px rgba(168,85,247,0.35); transition:transform 0.15s ease, filter 0.15s ease;">
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+              <span id="btnTestSynthText">Start Studio Beats</span>
+            </button>
+            <span class="test-studio__badge" id="testStudioBadge" style="font-size:12px; color:var(--muted); padding:3px 10px; border-radius:999px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08);">Generator Idle</span>
+          </div>
+
+          <h2 class="panel__title">Response</h2>
+          <div class="fields">
+            <div class="field" data-setting="sensitivity">
+              <div class="field__head"><label for="sensitivity">Sensitivity</label><output id="sensitivityValue">1.0×</output></div>
+              <input type="range" id="sensitivity" min="0.4" max="2.5" step="0.05" />
+              <p class="field__hint">Raise it for quiet sources, lower it if everything pins to the top.</p>
+            </div>
+            <div class="field" data-setting="smoothing">
+              <div class="field__head"><label for="smoothing">Smoothing</label><output id="smoothingValue">0.78</output></div>
+              <input type="range" id="smoothing" min="0" max="0.95" step="0.01" />
+              <p class="field__hint">Low is twitchy and precise, high is fluid and calm.</p>
+            </div>
+            <div class="field" data-setting="bassBoost">
+              <div class="field__head"><label for="bassBoost">Bass Boost Punch</label><output id="bassBoostValue">1.0×</output></div>
+              <input type="range" id="bassBoost" min="0.5" max="3.0" step="0.1" value="1.0" />
+              <p class="field__hint">Amplifies sub-bass & kick frequency energy for deeper visual impacts.</p>
+            </div>
+            <div class="field" data-setting="trebleBoost">
+              <div class="field__head"><label for="trebleBoost">Treble Sparkle</label><output id="trebleBoostValue">1.0×</output></div>
+              <input type="range" id="trebleBoost" min="0.5" max="2.5" step="0.1" value="1.0" />
+              <p class="field__hint">Enhances hi-hats, snares, and vocal harmonics for ultra-crisp detail.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ----------------------------------------------------------- clock -->
+        <section class="panel" id="clock" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Clock</h1>
+          </div>
+
+          <h2 class="panel__title">Desktop clock</h2>
+          <p class="panel__hint">A clock of its own on the wallpaper, separate from the visualizer, in the same kind of box: drag it anywhere, and drag the corner grip to resize it — the clock grows to fill it. Double-click it to come back here.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="clockEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Show a clock on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="clockpreview" aria-hidden="true"><div id="clockPreviewFace"></div></div>
+
+          <h2 class="panel__title">Style</h2>
+          <div class="clocktiles" id="clockStyles"></div>
+
+          <h2 class="panel__title">Font</h2>
+          <div class="segmented segmented--wrap" id="clockFont"></div>
+
+          <h2 class="panel__title">Size and text</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="clockWidth">Width</label><output id="clockWidthValue">340 px</output></div>
+              <input type="range" id="clockWidth" min="120" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="clockHeight">Height</label><output id="clockHeightValue">170 px</output></div>
+              <input type="range" id="clockHeight" min="60" max="1400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="clockWeight">Weight</label><output id="clockWeightValue">300</output></div>
+              <input type="range" id="clockWeight" min="100" max="900" step="100" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="clockTracking">Letter spacing</label><output id="clockTrackingValue">0.00 em</output></div>
+              <input type="range" id="clockTracking" min="-0.08" max="0.4" step="0.01" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="clockOpacity">Opacity</label><output id="clockOpacityValue">100%</output></div>
+              <input type="range" id="clockOpacity" min="0.15" max="1" step="0.05" />
+            </div>
+          </div>
+
+          <h2 class="panel__title">Colour</h2>
+          <div class="segmented" id="clockColorMode"></div>
+          <div class="accent" id="clockSolidRow">
+            <label class="accent__label" for="clockColor">Colour</label>
+            <input type="color" id="clockColor" class="accent__input" value="#ffffff" />
+            <output class="accent__value" id="clockColorValue">#FFFFFF</output>
+          </div>
+          <div class="palette" id="clockGradientRow" hidden>
+            <div class="palette__bar" id="clockGradientBar"></div>
+            <div class="palette__stops">
+              <label class="palette__stop"><input type="color" class="accent__input" id="clockGradient0" /><span>From</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="clockGradient1" /><span>To</span></label>
+              <button type="button" class="button" id="clockSurprise">Surprise me</button>
+            </div>
+          </div>
+
+          <h2 class="panel__title">Show</h2>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="clock24h" /><span class="toggle__track"></span><span class="toggle__text"><strong>24-hour time</strong><em>18:30 instead of 6:30 PM</em></span></label>
+            <label class="toggle"><input type="checkbox" id="clockSeconds" /><span class="toggle__track"></span><span class="toggle__text"><strong>Seconds</strong><em>And a second hand on the analog face</em></span></label>
+            <label class="toggle"><input type="checkbox" id="clockDate" /><span class="toggle__track"></span><span class="toggle__text"><strong>Date</strong><em>Under the time, or beside it in Minimal</em></span></label>
+            <label class="toggle"><input type="checkbox" id="clockShadow" /><span class="toggle__track"></span><span class="toggle__text"><strong>Shadow</strong><em>Keeps it readable on bright wallpapers</em></span></label>
+            <label class="toggle"><input type="checkbox" id="clockGlow" /><span class="toggle__track"></span><span class="toggle__text"><strong>Glow</strong><em>A soft halo in the clock's colour</em></span></label>
+            <label class="toggle"><input type="checkbox" id="clockBeat" /><span class="toggle__track"></span><span class="toggle__text"><strong>Pulse to the beat</strong><em>Swells and brightens a little on every kick, in step with the visualizer</em></span></label>
+          </div>
+          <div class="segmented segmented--spaced" id="clockDateStyle"></div>
+
+          <h2 class="panel__title">Alignment</h2>
+          <p class="panel__hint">Which side of its box the clock sits against.</p>
+          <div class="segmented" id="clockAlign"></div>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="clockLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="clockLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock clock</strong><em>Fixes it in place and hides the buttons and resize corner on hover</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="clockResetPosition">Reset position</button>
+          </div>
+        </section>
+
+        <!-- ---------------------------------------------------------- lyrics -->
+        <section class="panel" id="lyrics" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Lyrics</h1>
+          </div>
+
+          <h2 class="panel__title">Lyrics on the desktop</h2>
+          <p class="panel__hint">The words of whatever is playing, in time with the song — Spotify, a YouTube tab, anything that shows up in the Windows media controls. Drag the box anywhere and resize it from the corner; the words size themselves to fit. Double-click it to come back here.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="lyricsEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Show lyrics on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="lyricspreview" id="lyricsPreview" aria-hidden="true"></div>
+
+          <h2 class="panel__title">Style</h2>
+          <div class="clocktiles" id="lyricsStyles"></div>
+
+          <h2 class="panel__title">Motion</h2>
+          <p class="panel__hint">Cinematic lyrics: the words move with the music on top of any style. Pulse throbs on the kick, Stretch pulls the line wide like rubber, Glow lights sung words up, Dissolve pulls each word out of a haze and evaporates the line when it ends.</p>
+          <div class="segmented segmented--wrap" id="lyricsMotion"></div>
+          <div class="fields" id="lyricsMotionAmountRow">
+            <div class="field">
+              <div class="field__head"><label for="lyricsMotionAmount">Strength</label><output id="lyricsMotionAmountValue">100%</output></div>
+              <input type="range" id="lyricsMotionAmount" min="0.3" max="2" step="0.05" />
+            </div>
+          </div>
+
+          <h2 class="panel__title">Font</h2>
+          <div class="segmented segmented--wrap" id="lyricsFont"></div>
+          <div class="segmented segmented--spaced" id="lyricsCase"></div>
+
+          <h2 class="panel__title">Size and text</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="lyricsWidth">Width</label><output id="lyricsWidthValue">560 px</output></div>
+              <input type="range" id="lyricsWidth" min="200" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="lyricsHeight">Height</label><output id="lyricsHeightValue">220 px</output></div>
+              <input type="range" id="lyricsHeight" min="80" max="1400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="lyricsWeight">Weight</label><output id="lyricsWeightValue">700</output></div>
+              <input type="range" id="lyricsWeight" min="300" max="900" step="100" />
+            </div>
+          </div>
+
+          <h2 class="panel__title">Colour</h2>
+          <div class="segmented segmented--wrap" id="lyricsColorMode"></div>
+          <div class="accent" id="lyricsSolidRow">
+            <label class="accent__label" for="lyricsColor">Colour</label>
+            <input type="color" id="lyricsColor" class="accent__input" value="#ffffff" />
+            <output class="accent__value" id="lyricsColorValue">#FFFFFF</output>
+          </div>
+          <div class="palette" id="lyricsGradientRow" hidden>
+            <div class="palette__bar" id="lyricsGradientBar"></div>
+            <div class="palette__stops">
+              <label class="palette__stop"><input type="color" class="accent__input" id="lyricsGradient0" /><span>Top</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="lyricsGradient1" /><span>Bottom</span></label>
+              <button type="button" class="button" id="lyricsSurprise">Surprise me</button>
+            </div>
+          </div>
+
+          <h2 class="panel__title">Show</h2>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="lyricsShadow" /><span class="toggle__track"></span><span class="toggle__text"><strong>Shadow</strong><em>Keeps the words readable on bright wallpapers</em></span></label>
+            <label class="toggle"><input type="checkbox" id="lyricsGlow" /><span class="toggle__track"></span><span class="toggle__text"><strong>Glow</strong><em>A soft halo in the lyrics' colour</em></span></label>
+            <label class="toggle"><input type="checkbox" id="lyricsBeat" /><span class="toggle__track"></span><span class="toggle__text"><strong>Pulse to the beat</strong><em>The current line swells a little on every kick, in step with the visualizer</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Timing</h2>
+          <p class="panel__hint">If the words run ahead of the singer or lag behind, nudge them here. A shift for this song is remembered for next time.</p>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="lyricsSongOffset">Shift this song</label><output id="lyricsSongOffsetValue">In sync</output></div>
+              <input type="range" id="lyricsSongOffset" min="-5000" max="5000" step="100" />
+              <p class="field__hint" id="lyricsSongName"></p>
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="lyricsOffset">Shift every song</label><output id="lyricsOffsetValue">In sync</output></div>
+              <input type="range" id="lyricsOffset" min="-3000" max="3000" step="100" />
+            </div>
+          </div>
+
+          <h2 class="panel__title">Alignment</h2>
+          <div class="segmented" id="lyricsAlign"></div>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="lyricsLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="lyricsLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock lyrics</strong><em>Fixes the box in place and hides the buttons and resize corner on hover</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="lyricsResetPosition">Reset position</button>
+          </div>
+          <p class="panel__hint panel__hint--foot">Lyrics come from LRCLIB, a free, community-run lyrics library. Most songs are synced line by line; for the few it doesn't have, the widget shows a short note and steps aside.</p>
+        </section>
+
+        <!-- Environments -->
+        <section class="panel" id="env" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Environments</h1>
+          </div>
+
+          <h2 class="panel__title">A world that listens</h2>
+          <p class="panel__hint">A whole scene behind your desktop icons that reads the music and builds itself around it: a calm acoustic song floats, a heavy one rains, electronic music turns into neon geometry. Each new song gets a fresh read and a slow crossfade, so you never have to switch presets.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="envEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Show an environment on the desktop</strong><em>Only one moving wallpaper runs at a time, so this turns off Living wallpaper and Span</em></span></label>
+          </div>
+
+          <div class="scenepreview"><canvas id="envPreview"></canvas><p class="scenepreview__caption" id="envMood">Waiting for music</p></div>
+
+          <h2 class="panel__title">World</h2>
+          <div class="cards cards--moods" id="envScene"></div>
+
+          <h2 class="panel__title">Colours</h2>
+          <div class="segmented" id="envColors"></div>
+
+          <h2 class="panel__title">Feel</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="envIntensity">Strength</label><output id="envIntensityValue">100%</output></div>
+              <input type="range" id="envIntensity" min="0.4" max="1.8" step="0.05" />
+            </div>
+          </div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="envAdapt" /><span class="toggle__track"></span><span class="toggle__text"><strong>Follow the song as it changes</strong><em>Move when a song clearly shifts gear — a breakdown, a drop — not only between songs</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Screens</h2>
+          <div class="segmented" id="envDisplays"></div>
+        </section>
+
+        <!-- Living wallpaper -->
+        <section class="panel" id="wallpaper" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Living wallpaper</h1>
+          </div>
+
+          <h2 class="panel__title">Your wallpaper, moving to the music</h2>
+          <p class="panel__hint">Weyv cuts your picture into a background and a foreground. The foreground swells on the bass, the layers drift apart for depth, the bright points sparkle on the highs, and light blooms from the brightest part of the sky on every beat.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="wallpaperEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Bring the wallpaper to life</strong><em>Only one moving wallpaper runs at a time, so this turns off Environments and Span</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--picture"><canvas id="wallpaperPreview"></canvas><p class="scenepreview__caption" id="wallpaperSource">Your Windows wallpaper</p></div>
+          <div class="row">
+            <button type="button" class="button button--primary" id="wallpaperPick">Choose a picture…</button>
+            <button type="button" class="button" id="wallpaperUseWindows">Use my Windows wallpaper</button>
+          </div>
+
+          <h2 class="panel__title">Layers</h2>
+          <div class="segmented" id="wallpaperSplit"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="wallpaperShowLayers" checked /><span class="toggle__track"></span><span class="toggle__text"><strong>Show the cut in the preview</strong><em>Tints the foreground so you can see what will move</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Movement</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="wallpaperBass">Bass pulse</label><output id="wallpaperBassValue">100%</output></div>
+              <input type="range" id="wallpaperBass" min="0" max="2" step="0.05" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="wallpaperDepth">Depth</label><output id="wallpaperDepthValue">100%</output></div>
+              <input type="range" id="wallpaperDepth" min="0" max="2" step="0.05" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="wallpaperSparkle">Sparkle</label><output id="wallpaperSparkleValue">100%</output></div>
+              <input type="range" id="wallpaperSparkle" min="0" max="2" step="0.05" />
+            </div>
+          </div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="wallpaperLight" /><span class="toggle__track"></span><span class="toggle__text"><strong>Light on the beat</strong><em>A soft bloom from the brightest part of the picture</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Fit and screens</h2>
+          <div class="segmented" id="wallpaperFit"></div>
+          <div class="segmented segmented--spaced" id="wallpaperDisplays"></div>
+        </section>
+
+        <!-- Screen glow -->
+        <section class="panel" id="glow" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Screen glow</h1>
+          </div>
+
+          <h2 class="panel__title">The music, while you work</h2>
+          <p class="panel__hint">Light along the edges of your screens, a spectrum along the taskbar and a pulse around the window you're using, all in time with the music. It sits over everything but never takes a click, and it steps aside for full-screen games and video.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="glowEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Turn on screen glow</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview"><canvas id="glowPreview"></canvas></div>
+
+          <h2 class="panel__title">Style</h2>
+          <div class="cards" id="glowStyle"></div>
+
+          <h2 class="panel__title">Where</h2>
+          <div class="segmented" id="glowEdges"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="glowTaskbar" /><span class="toggle__track"></span><span class="toggle__text"><strong>Taskbar</strong><em>A thin spectrum standing on the taskbar, and a wash of colour across it</em></span></label>
+            <label class="toggle"><input type="checkbox" id="glowWindow" /><span class="toggle__track"></span><span class="toggle__text"><strong>Active window</strong><em>A border that pulses around whichever window you're working in</em></span></label>
+            <label class="toggle"><input type="checkbox" id="glowFullscreen" /><span class="toggle__track"></span><span class="toggle__text"><strong>Keep glowing over full-screen apps</strong><em>Off by default, so games and films are left alone</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Look</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="glowIntensity">Brightness</label><output id="glowIntensityValue">80%</output></div>
+              <input type="range" id="glowIntensity" min="0.2" max="1.5" step="0.05" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="glowThickness">Reach</label><output id="glowThicknessValue">100%</output></div>
+              <input type="range" id="glowThickness" min="0.4" max="2.5" step="0.05" />
+            </div>
+          </div>
+          <div class="segmented" id="glowColorMode"></div>
+          <div class="palette" id="glowPalette" hidden>
+            <div class="palette__bar" id="glowPaletteBar"></div>
+            <div class="palette__stops">
+              <label class="palette__stop"><input type="color" class="accent__input" id="glowColor0" /><span>From</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="glowColor1" /><span>To</span></label>
+              <button type="button" class="button" id="glowSurprise">Surprise me</button>
+            </div>
+          </div>
+
+          <h2 class="panel__title">Screens</h2>
+          <div class="segmented" id="glowDisplays"></div>
+        </section>
+
+        <!-- Span -->
+        <section class="panel" id="span" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Span</h1>
+          </div>
+
+          <h2 class="panel__title">Every monitor, one canvas</h2>
+          <p class="panel__hint" id="spanMonitors">Your screens become one picture behind the desktop icons. A wave that starts on the left screen arrives on the right one exactly on the beat, and rings from the middle cross the bezels intact.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="spanEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Span my screens</strong><em>Only one moving wallpaper runs at a time, so this turns off Environments and Living wallpaper</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--wide"><canvas id="spanPreview"></canvas></div>
+
+          <h2 class="panel__title">Pattern</h2>
+          <div class="cards" id="spanPattern"></div>
+          <div class="segmented segmented--spaced" id="spanDirection"></div>
+
+          <h2 class="panel__title">Look</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="spanSpeed">Speed</label><output id="spanSpeedValue">100%</output></div>
+              <input type="range" id="spanSpeed" min="0.4" max="2.5" step="0.05" />
+            </div>
+          </div>
+          <div class="segmented" id="spanColorMode"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="spanTrails" /><span class="toggle__track"></span><span class="toggle__text"><strong>Trails</strong><em>Light lingers behind each wave as it passes</em></span></label>
+          </div>
+        </section>
+
+        <!-- Fluid -->
+        <section class="panel" id="fluid" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Fluid</h1>
+          </div>
+
+          <h2 class="panel__title">Liquid you can touch</h2>
+          <p class="panel__hint">A pool of liquid, smoke or particles on the desktop. The music keeps it moving and every kick throws a ring of colour; run the mouse through it to stir, and hold the button to throw it. Move it from the arrows button that shows on hover. Try it in the preview below.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="fluidEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put fluid on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--touch"><canvas id="fluidPreview"></canvas><p class="scenepreview__caption">Stir me</p></div>
+
+          <h2 class="panel__title">Mode</h2>
+          <div class="segmented" id="fluidMode"></div>
+
+          <h2 class="panel__title">Colour</h2>
+          <div class="segmented" id="fluidColorMode"></div>
+          <div class="palette" id="fluidPalette" hidden>
+            <div class="palette__bar" id="fluidPaletteBar"></div>
+            <div class="palette__stops">
+              <label class="palette__stop"><input type="color" class="accent__input" id="fluidColor0" /><span>One</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="fluidColor1" /><span>Two</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="fluidColor2" /><span>Three</span></label>
+              <button type="button" class="button" id="fluidSurprise">Surprise me</button>
+            </div>
+          </div>
+
+          <h2 class="panel__title">Behaviour</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="fluidReact">Music stirs it</label><output id="fluidReactValue">100%</output></div>
+              <input type="range" id="fluidReact" min="0" max="2" step="0.05" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="fluidFade">Colour lingers</label><output id="fluidFadeValue">50%</output></div>
+              <input type="range" id="fluidFade" min="0" max="1" step="0.05" />
+            </div>
+          </div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="fluidMouse" /><span class="toggle__track"></span><span class="toggle__text"><strong>Stir with the mouse</strong><em>Off makes it pure music, and lets clicks pass by</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="fluidWidth">Width</label><output id="fluidWidthValue">520 px</output></div>
+              <input type="range" id="fluidWidth" min="180" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="fluidHeight">Height</label><output id="fluidHeightValue">360 px</output></div>
+              <input type="range" id="fluidHeight" min="140" max="1600" step="10" />
+            </div>
+          </div>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="fluidLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="fluidLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock fluid</strong><em>Fixes the box in place and hides its buttons and resize corner</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="fluidResetPosition">Reset position</button>
+          </div>
+        </section>
+
+        <!-- Orb -->
+        <section class="panel" id="orb" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Orb</h1>
+          </div>
+
+          <h2 class="panel__title">A planet made of music</h2>
+          <p class="panel__hint">A sphere of light that turns on the desktop. The bass swells its middle, the highs flicker at the poles, the waveform ripples around it, and every kick throws it outward.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="orbEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put the orb on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--box"><canvas id="orbPreview"></canvas></div>
+
+          <h2 class="panel__title">Look</h2>
+          <div class="segmented" id="orbMode"></div>
+
+          <h2 class="panel__title">Colour</h2>
+          <div class="segmented" id="orbColorMode"></div>
+          <div class="palette" id="orbPalette" hidden>
+            <div class="palette__bar" id="orbPaletteBar"></div>
+            <div class="palette__stops">
+              <label class="palette__stop"><input type="color" class="accent__input" id="orbColor0" /><span>One</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="orbColor1" /><span>Two</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="orbColor2" /><span>Three</span></label>
+              <button type="button" class="button" id="orbSurprise">Surprise me</button>
+            </div>
+          </div>
+
+          <h2 class="panel__title">Behaviour</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="orbReact">Music pushes it</label><output id="orbReactValue">100%</output></div>
+              <input type="range" id="orbReact" min="0" max="2" step="0.05" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="orbSpin">Spin</label><output id="orbSpinValue">100%</output></div>
+              <input type="range" id="orbSpin" min="0" max="2" step="0.05" />
+            </div>
+          </div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="orbWidth">Width</label><output id="orbWidthValue">420 px</output></div>
+              <input type="range" id="orbWidth" min="160" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="orbHeight">Height</label><output id="orbHeightValue">420 px</output></div>
+              <input type="range" id="orbHeight" min="120" max="1600" step="10" />
+            </div>
+          </div>
+          <p class="panel__hint">Or drag the corner grip on the widget itself. Drag anywhere on it to move it.</p>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="orbLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="orbLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock orb</strong><em>Fixes the box in place and hides its buttons and resize corner</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="orbResetPosition">Reset position</button>
+          </div>
+        </section>
+
+        <!-- Vinyl -->
+        <section class="panel" id="vinyl" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Vinyl</h1>
+          </div>
+
+          <h2 class="panel__title">Your song, on a record</h2>
+          <p class="panel__hint">A record that spins with the cover of whatever is playing as its label. The spectrum lights up the grooves, bass on the outside, and the arm drops on when the music starts and lifts when it stops.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="vinylEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put the record on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--box"><canvas id="vinylPreview"></canvas></div>
+
+          <h2 class="panel__title">Record</h2>
+          <p class="panel__hint">Coloured and splatter records take the colours below; a picture disc prints the album cover across the whole record.</p>
+          <div class="segmented" id="vinylRecord"></div>
+
+          <div id="vinylSetupRow">
+            <h2 class="panel__title">Setup</h2>
+            <p class="panel__hint">In its sleeve, the record slides out when the music starts and back in when it stops.</p>
+            <div class="segmented" id="vinylSetup"></div>
+          </div>
+          <div id="vinylDeckRow" hidden>
+            <p class="panel__hint">Turntable</p>
+            <div class="segmented" id="vinylDeck"></div>
+          </div>
+
+          <h2 class="panel__title">View</h2>
+          <p class="panel__hint">Song wheel fans the song playing and the ones before it around the record's edge, and turns a notch with each new song.</p>
+          <div class="segmented" id="vinylView"></div>
+
+          <h2 class="panel__title">Speed</h2>
+          <p class="panel__hint">Revolutions per minute, like the real thing.</p>
+          <div class="segmented" id="vinylSpeed"></div>
+
+          <h2 class="panel__title">Colour</h2>
+          <div class="segmented" id="vinylColorMode"></div>
+          <div class="palette" id="vinylPalette" hidden>
+            <div class="palette__bar" id="vinylPaletteBar"></div>
+            <div class="palette__stops">
+              <label class="palette__stop"><input type="color" class="accent__input" id="vinylColor0" /><span>One</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="vinylColor1" /><span>Two</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="vinylColor2" /><span>Three</span></label>
+              <button type="button" class="button" id="vinylSurprise">Surprise me</button>
+            </div>
+          </div>
+
+          <h2 class="panel__title">Behaviour</h2>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="vinylArm" /><span class="toggle__track"></span><span class="toggle__text"><strong>Needle</strong><em>A tonearm that lifts, swings over and lowers onto the record when the music starts, and lifts off again when it stops</em></span></label>
+            <label class="toggle"><input type="checkbox" id="vinylClick" /><span class="toggle__track"></span><span class="toggle__text"><strong>Click to play or pause</strong><em>Click the record to pause the song, and again to carry on. Dragging still moves it, and a double-click still opens this page</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="vinylWidth">Width</label><output id="vinylWidthValue">460 px</output></div>
+              <input type="range" id="vinylWidth" min="160" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="vinylHeight">Height</label><output id="vinylHeightValue">400 px</output></div>
+              <input type="range" id="vinylHeight" min="120" max="1600" step="10" />
+            </div>
+          </div>
+          <p class="panel__hint">Or drag the corner grip on the widget itself. Drag anywhere on it to move it.</p>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="vinylLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="vinylLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock vinyl</strong><em>Fixes the box in place and hides its buttons and resize corner</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="vinylResetPosition">Reset position</button>
+          </div>
+        </section>
+
+        <!-- Waterfall -->
+        <section class="panel" id="waterfall" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Waterfall</h1>
+          </div>
+
+          <h2 class="panel__title">The last few seconds of music</h2>
+          <p class="panel__hint">Ridgeline stacks the spectrum into a landscape that rolls away into the distance; Heatmap scrolls it as a spectrogram, lows on the left. Either way you can see the drop coming back round.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="waterfallEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put the waterfall on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--box"><canvas id="waterfallPreview"></canvas></div>
+
+          <h2 class="panel__title">Style</h2>
+          <div class="segmented" id="waterfallStyle"></div>
+
+          <h2 class="panel__title">Colour</h2>
+          <div class="segmented" id="waterfallColorMode"></div>
+          <div class="palette" id="waterfallPalette" hidden>
+            <div class="palette__bar" id="waterfallPaletteBar"></div>
+            <div class="palette__stops">
+              <label class="palette__stop"><input type="color" class="accent__input" id="waterfallColor0" /><span>One</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="waterfallColor1" /><span>Two</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="waterfallColor2" /><span>Three</span></label>
+              <button type="button" class="button" id="waterfallSurprise">Surprise me</button>
+            </div>
+          </div>
+
+          <h2 class="panel__title">Behaviour</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="waterfallSpeed">Speed</label><output id="waterfallSpeedValue">100%</output></div>
+              <input type="range" id="waterfallSpeed" min="0.4" max="2.5" step="0.05" />
+            </div>
+          </div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="waterfallWidth">Width</label><output id="waterfallWidthValue">560 px</output></div>
+              <input type="range" id="waterfallWidth" min="160" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="waterfallHeight">Height</label><output id="waterfallHeightValue">320 px</output></div>
+              <input type="range" id="waterfallHeight" min="120" max="1600" step="10" />
+            </div>
+          </div>
+          <p class="panel__hint">Or drag the corner grip on the widget itself. Drag anywhere on it to move it.</p>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="waterfallLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="waterfallLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock waterfall</strong><em>Fixes the box in place and hides its buttons and resize corner</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="waterfallResetPosition">Reset position</button>
+          </div>
+        </section>
+
+
+        <!-- Scope -->
+        <section class="panel" id="scope" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Scope</h1>
+          </div>
+
+          <h2 class="panel__title">An oscilloscope for your desktop</h2>
+          <p class="panel__hint">The waveform drawn in light, with phosphor that glows after it moves. Figures plots the sound against itself a moment later, which turns chords into looping knots; Circle wraps it round a ring; Trace is the classic line.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="scopeEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put the scope on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--box"><canvas id="scopePreview"></canvas></div>
+
+          <h2 class="panel__title">Look</h2>
+          <div class="segmented" id="scopeMode"></div>
+
+          <h2 class="panel__title">Colour</h2>
+          <div class="segmented" id="scopeColorMode"></div>
+          <div class="palette" id="scopePalette" hidden>
+            <div class="palette__bar" id="scopePaletteBar"></div>
+            <div class="palette__stops">
+              <label class="palette__stop"><input type="color" class="accent__input" id="scopeColor0" /><span>One</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="scopeColor1" /><span>Two</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="scopeColor2" /><span>Three</span></label>
+              <button type="button" class="button" id="scopeSurprise">Surprise me</button>
+            </div>
+          </div>
+
+          <h2 class="panel__title">Behaviour</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="scopePersist">Afterglow</label><output id="scopePersistValue">60%</output></div>
+              <input type="range" id="scopePersist" min="0" max="1" step="0.05" />
+            </div>
+          </div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="scopeWidth">Width</label><output id="scopeWidthValue">420 px</output></div>
+              <input type="range" id="scopeWidth" min="160" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="scopeHeight">Height</label><output id="scopeHeightValue">420 px</output></div>
+              <input type="range" id="scopeHeight" min="120" max="1600" step="10" />
+            </div>
+          </div>
+          <p class="panel__hint">Or drag the corner grip on the widget itself. Drag anywhere on it to move it.</p>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="scopeLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="scopeLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock scope</strong><em>Fixes the box in place and hides its buttons and resize corner</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="scopeResetPosition">Reset position</button>
+          </div>
+        </section>
+
+        <!-- Particles -->
+        <section class="panel" id="particles" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Particles</h1>
+          </div>
+
+          <h2 class="panel__title">A field of sparks</h2>
+          <p class="panel__hint">Hundreds of sparks that drift with the bass and burst outward on every kick. Swarm gathers them round a point that wanders; Galaxy turns them in a spiral.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="particlesEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put the particles on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--box"><canvas id="particlesPreview"></canvas></div>
+
+          <h2 class="panel__title">Look</h2>
+          <div class="segmented" id="particlesMode"></div>
+
+          <h2 class="panel__title">Colour</h2>
+          <div class="segmented" id="particlesColorMode"></div>
+          <div class="palette" id="particlesPalette" hidden>
+            <div class="palette__bar" id="particlesPaletteBar"></div>
+            <div class="palette__stops">
+              <label class="palette__stop"><input type="color" class="accent__input" id="particlesColor0" /><span>One</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="particlesColor1" /><span>Two</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="particlesColor2" /><span>Three</span></label>
+              <button type="button" class="button" id="particlesSurprise">Surprise me</button>
+            </div>
+          </div>
+
+          <h2 class="panel__title">Behaviour</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="particlesAmount">How many</label><output id="particlesAmountValue">100%</output></div>
+              <input type="range" id="particlesAmount" min="0" max="2" step="0.05" />
+            </div>
+          </div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="particlesWidth">Width</label><output id="particlesWidthValue">560 px</output></div>
+              <input type="range" id="particlesWidth" min="160" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="particlesHeight">Height</label><output id="particlesHeightValue">380 px</output></div>
+              <input type="range" id="particlesHeight" min="120" max="1600" step="10" />
+            </div>
+          </div>
+          <p class="panel__hint">Or drag the corner grip on the widget itself. Drag anywhere on it to move it.</p>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="particlesLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="particlesLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock particles</strong><em>Fixes the box in place and hides its buttons and resize corner</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="particlesResetPosition">Reset position</button>
+          </div>
+        </section>
+
+        <!-- Terrain -->
+        <section class="panel" id="terrain" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Terrain</h1>
+          </div>
+
+          <h2 class="panel__title">Fly over the music</h2>
+          <p class="panel__hint">A landscape rolls towards you under a low sun. Each new row of hills is the spectrum, with a flat valley down the middle and mountains rising at the sides when the music gets loud.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="terrainEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put the terrain on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--box"><canvas id="terrainPreview"></canvas></div>
+
+          <h2 class="panel__title">Style</h2>
+          <div class="segmented" id="terrainStyle"></div>
+
+          <h2 class="panel__title">Colour</h2>
+          <div class="segmented" id="terrainColorMode"></div>
+          <div class="palette" id="terrainPalette" hidden>
+            <div class="palette__bar" id="terrainPaletteBar"></div>
+            <div class="palette__stops">
+              <label class="palette__stop"><input type="color" class="accent__input" id="terrainColor0" /><span>One</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="terrainColor1" /><span>Two</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="terrainColor2" /><span>Three</span></label>
+              <button type="button" class="button" id="terrainSurprise">Surprise me</button>
+            </div>
+          </div>
+
+          <h2 class="panel__title">Behaviour</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="terrainSpeed">Speed</label><output id="terrainSpeedValue">100%</output></div>
+              <input type="range" id="terrainSpeed" min="0.4" max="2.5" step="0.05" />
+            </div>
+          </div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="terrainWidth">Width</label><output id="terrainWidthValue">620 px</output></div>
+              <input type="range" id="terrainWidth" min="160" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="terrainHeight">Height</label><output id="terrainHeightValue">340 px</output></div>
+              <input type="range" id="terrainHeight" min="120" max="1600" step="10" />
+            </div>
+          </div>
+          <p class="panel__hint">Or drag the corner grip on the widget itself. Drag anywhere on it to move it.</p>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="terrainLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="terrainLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock terrain</strong><em>Fixes the box in place and hides its buttons and resize corner</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="terrainResetPosition">Reset position</button>
+          </div>
+        </section>
+
+        <!-- Meters -->
+        <section class="panel" id="meters" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Meters</h1>
+          </div>
+
+          <h2 class="panel__title">Hi-fi meters</h2>
+          <p class="panel__hint">LED towers with peak lights that hang and fall, or a pair of VU needles with a little weight to them, low end on the left and top end on the right. Make it long and thin and it sits nicely above the taskbar.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="metersEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put the meters on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--box"><canvas id="metersPreview"></canvas></div>
+
+          <h2 class="panel__title">Style</h2>
+          <div class="segmented" id="metersStyle"></div>
+
+          <h2 class="panel__title">Colour</h2>
+          <div class="segmented" id="metersColorMode"></div>
+          <div class="palette" id="metersPalette" hidden>
+            <div class="palette__bar" id="metersPaletteBar"></div>
+            <div class="palette__stops">
+              <label class="palette__stop"><input type="color" class="accent__input" id="metersColor0" /><span>One</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="metersColor1" /><span>Two</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="metersColor2" /><span>Three</span></label>
+              <button type="button" class="button" id="metersSurprise">Surprise me</button>
+            </div>
+          </div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="metersWidth">Width</label><output id="metersWidthValue">480 px</output></div>
+              <input type="range" id="metersWidth" min="160" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="metersHeight">Height</label><output id="metersHeightValue">220 px</output></div>
+              <input type="range" id="metersHeight" min="120" max="1600" step="10" />
+            </div>
+          </div>
+          <p class="panel__hint">Or drag the corner grip on the widget itself. Drag anywhere on it to move it.</p>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="metersLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="metersLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock meters</strong><em>Fixes the box in place and hides its buttons and resize corner</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="metersResetPosition">Reset position</button>
+          </div>
+        </section>
+
+        <!-- Snow -->
+        <section class="panel" id="snow" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Snow</h1>
+          </div>
+
+          <h2 class="panel__title">Snow on the desktop</h2>
+          <p class="panel__hint">Snow falling over the desktop. It sways with the music, falls faster as the song gets louder, and every kick sends a gust through it. Pick gentle snowfall, a blizzard, or just the big crystals.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="snowEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put the snow on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--box"><canvas id="snowPreview"></canvas></div>
+
+          <h2 class="panel__title">Look</h2>
+          <div class="segmented" id="snowStyle"></div>
+
+          <h2 class="panel__title">Colour</h2>
+          <p class="panel__hint">White unless you say otherwise.</p>
+          <div class="segmented" id="snowColorMode"></div>
+          <div class="palette" id="snowPalette" hidden>
+            <div class="palette__bar" id="snowPaletteBar"></div>
+            <div class="palette__stops">
+              <label class="palette__stop"><input type="color" class="accent__input" id="snowColor0" /><span>One</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="snowColor1" /><span>Two</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="snowColor2" /><span>Three</span></label>
+              <button type="button" class="button" id="snowSurprise">Surprise me</button>
+            </div>
+          </div>
+
+          <h2 class="panel__title">Snow</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="snowAmount">How much</label><output id="snowAmountValue">100%</output></div>
+              <input type="range" id="snowAmount" min="0" max="2" step="0.05" />
+            </div>
+          </div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="snowWidth">Width</label><output id="snowWidthValue">380 px</output></div>
+              <input type="range" id="snowWidth" min="160" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="snowHeight">Height</label><output id="snowHeightValue">460 px</output></div>
+              <input type="range" id="snowHeight" min="120" max="1600" step="10" />
+            </div>
+          </div>
+          <p class="panel__hint">Or drag the corner grip on the widget itself. Drag anywhere on it to move it. Make it as big as you like for snow across the whole desktop.</p>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="snowLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="snowLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock snow</strong><em>Fixes the box in place and hides its buttons and resize corner</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="snowResetPosition">Reset position</button>
+          </div>
+        </section>
+
+        <!-- Now playing -->
+        <section class="panel" id="player" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Now playing</h1>
+          </div>
+
+          <h2 class="panel__title">What’s playing, with the buttons</h2>
+          <p class="panel__hint">The cover, the song and the artist, how far through it you are, and previous, play/pause and next. Works with Spotify, a browser tab, or anything else Windows shows in its media controls.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="playerEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put the card on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--box infopreview"><canvas id="playerPreviewGlow"></canvas><div class="icard" id="playerPreviewCard"></div></div>
+
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="playerButtons" /><span class="toggle__track"></span><span class="toggle__text"><strong>Show the buttons</strong><em>Previous, play/pause and next under the song</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Look</h2>
+          <div class="segmented" id="playerStyle"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="playerTilt" /><span class="toggle__track"></span><span class="toggle__text"><strong>3D tilt</strong><em>Turns the card on its side like a panel in a game menu, with any style</em></span></label>
+          </div>
+          <div class="segmented" id="playerTiltSide" hidden></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="playerPulse" /><span class="toggle__track"></span><span class="toggle__text"><strong>Glow with the beat</strong><em>A soft light behind it that swells on every kick</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="playerWidth">Width</label><output id="playerWidthValue">420 px</output></div>
+              <input type="range" id="playerWidth" min="240" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="playerHeight">Height</label><output id="playerHeightValue">150 px</output></div>
+              <input type="range" id="playerHeight" min="90" max="1600" step="10" />
+            </div>
+          </div>
+          <p class="panel__hint">Or drag the corner grip on the widget itself. Drag anywhere on it to move it.</p>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="playerLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="playerLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock card</strong><em>Fixes the box in place and hides its buttons and resize corner</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="playerResetPosition">Reset position</button>
+          </div>
+        </section>
+
+        <!-- Listening stats -->
+        <section class="panel" id="stats" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Listening stats</h1>
+          </div>
+
+          <h2 class="panel__title">How much you’ve listened</h2>
+          <p class="panel__hint">Time listened today and this week, your streak of days with music, and your top artists this week. Counted on this PC only, while the widget is on, and never sent anywhere.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="statsEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put the stats on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--box infopreview"><canvas id="statsPreviewGlow"></canvas><div class="icard" id="statsPreviewCard"></div></div>
+
+          <div class="row">
+            <button type="button" class="button" id="statsReset">Start counting again</button>
+          </div>
+
+          <h2 class="panel__title">Look</h2>
+          <div class="segmented" id="statsStyle"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="statsPulse" /><span class="toggle__track"></span><span class="toggle__text"><strong>Glow with the beat</strong><em>A soft light behind it that swells on every kick</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="statsWidth">Width</label><output id="statsWidthValue">340 px</output></div>
+              <input type="range" id="statsWidth" min="220" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="statsHeight">Height</label><output id="statsHeightValue">260 px</output></div>
+              <input type="range" id="statsHeight" min="160" max="1600" step="10" />
+            </div>
+          </div>
+          <p class="panel__hint">Or drag the corner grip on the widget itself. Drag anywhere on it to move it.</p>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="statsLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="statsLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock stats</strong><em>Fixes the box in place and hides its buttons and resize corner</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="statsResetPosition">Reset position</button>
+          </div>
+        </section>
+
+        <!-- Calendar -->
+        <section class="panel" id="calendar" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Calendar</h1>
+          </div>
+
+          <h2 class="panel__title">This month, lit by the music</h2>
+          <p class="panel__hint">A month at a glance, with today glowing in your colours and pulsing on the beat.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="calendarEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put the calendar on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--box infopreview"><canvas id="calendarPreviewGlow"></canvas><div class="icard" id="calendarPreviewCard"></div></div>
+
+          <h2 class="panel__title">Weeks start on</h2>
+          <div class="segmented" id="calendarWeekStart"></div>
+
+          <h2 class="panel__title">Look</h2>
+          <div class="segmented" id="calendarStyle"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="calendarPulse" /><span class="toggle__track"></span><span class="toggle__text"><strong>Glow with the beat</strong><em>A soft light behind it that swells on every kick</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="calendarWidth">Width</label><output id="calendarWidthValue">320 px</output></div>
+              <input type="range" id="calendarWidth" min="200" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="calendarHeight">Height</label><output id="calendarHeightValue">300 px</output></div>
+              <input type="range" id="calendarHeight" min="200" max="1600" step="10" />
+            </div>
+          </div>
+          <p class="panel__hint">Or drag the corner grip on the widget itself. Drag anywhere on it to move it.</p>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="calendarLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="calendarLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock calendar</strong><em>Fixes the box in place and hides its buttons and resize corner</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="calendarResetPosition">Reset position</button>
+          </div>
+        </section>
+
+        <!-- Weather -->
+        <section class="panel" id="weather" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Weather</h1>
+          </div>
+
+          <h2 class="panel__title">The weather, in time with the music</h2>
+          <p class="panel__hint">Now and the next few days, from Open-Meteo. No account needed. It checks again every 20 minutes.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="weatherEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put the weather on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--box infopreview"><canvas id="weatherPreviewGlow"></canvas><div class="icard" id="weatherPreviewCard"></div></div>
+
+          <h2 class="panel__title">Place</h2>
+          <div class="row weathersearch">
+            <label class="textfield"><span>City or town</span><input type="text" id="weatherQuery" placeholder="Type a city, then press Enter" spellcheck="false" autocomplete="off" /></label>
+            <button type="button" class="button" id="weatherFind">Find</button>
+          </div>
+          <p class="panel__hint" id="weatherPlaceNote">No place yet</p>
+          <div class="cards" id="weatherResults"></div>
+
+          <h2 class="panel__title">Units</h2>
+          <div class="segmented" id="weatherUnits"></div>
+
+          <h2 class="panel__title">Look</h2>
+          <div class="segmented" id="weatherStyle"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="weatherPulse" /><span class="toggle__track"></span><span class="toggle__text"><strong>Glow with the beat</strong><em>A soft light behind it that swells on every kick</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="weatherWidth">Width</label><output id="weatherWidthValue">340 px</output></div>
+              <input type="range" id="weatherWidth" min="220" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="weatherHeight">Height</label><output id="weatherHeightValue">200 px</output></div>
+              <input type="range" id="weatherHeight" min="120" max="1600" step="10" />
+            </div>
+          </div>
+          <p class="panel__hint">Or drag the corner grip on the widget itself. Drag anywhere on it to move it.</p>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="weatherLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="weatherLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock weather</strong><em>Fixes the box in place and hides its buttons and resize corner</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="weatherResetPosition">Reset position</button>
+          </div>
+        </section>
+
+        <!-- System monitor -->
+        <section class="panel" id="monitor" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">System monitor</h1>
+          </div>
+
+          <h2 class="panel__title">Your PC, at a glance</h2>
+          <p class="panel__hint">Processor, graphics card, memory and network, read once a second and drawn in your colours. GPU is the busiest part of the graphics card, the same figure Task Manager shows. Nothing is measured while the widget is off.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="monitorEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put the monitor on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--box infopreview"><canvas id="monitorPreviewGlow"></canvas><div class="icard" id="monitorPreviewCard"></div></div>
+
+          <h2 class="panel__title">Look</h2>
+          <p class="panel__hint">Meters are a bar each, Graphs draw the last minute, Rings are a dial each.</p>
+          <div class="segmented" id="monitorLook"></div>
+
+          <h2 class="panel__title">Show</h2>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="monitorCpu" /><span class="toggle__track"></span><span class="toggle__text"><strong>CPU</strong><em>How busy the processor is</em></span></label>
+            <label class="toggle"><input type="checkbox" id="monitorGpu" /><span class="toggle__track"></span><span class="toggle__text"><strong>GPU</strong><em>How busy the graphics card is</em></span></label>
+            <label class="toggle"><input type="checkbox" id="monitorRam" /><span class="toggle__track"></span><span class="toggle__text"><strong>Memory</strong><em>How much RAM is in use, and how much there is</em></span></label>
+            <label class="toggle"><input type="checkbox" id="monitorNet" /><span class="toggle__track"></span><span class="toggle__text"><strong>Network</strong><em>Download and upload speed right now</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Card</h2>
+          <div class="segmented" id="monitorStyle"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="monitorPulse" /><span class="toggle__track"></span><span class="toggle__text"><strong>Glow with the beat</strong><em>A soft light behind it that swells on every kick</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="monitorWidth">Width</label><output id="monitorWidthValue">340 px</output></div>
+              <input type="range" id="monitorWidth" min="200" max="2400" step="10" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="monitorHeight">Height</label><output id="monitorHeightValue">230 px</output></div>
+              <input type="range" id="monitorHeight" min="90" max="1600" step="10" />
+            </div>
+          </div>
+          <p class="panel__hint">Or drag the corner grip on the widget itself. Drag anywhere on it to move it. Long and thin suits Rings; taller suits Meters and Graphs.</p>
+
+          <h2 class="panel__title">Placement</h2>
+          <div class="segmented" id="monitorLayer"></div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="monitorLocked" /><span class="toggle__track"></span><span class="toggle__text"><strong>Lock monitor</strong><em>Fixes the box in place and hides its buttons and resize corner</em></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="monitorResetPosition">Reset position</button>
+          </div>
+        </section>
+
+        <!-- Album backdrop -->
+        <section class="panel" id="backdrop" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Album backdrop</h1>
+          </div>
+
+          <h2 class="panel__title">The cover, as your wallpaper</h2>
+          <p class="panel__hint">The cover of whatever is playing, blurred into slow-moving light behind your desktop icons, and changing with every song. It brightens on the kick. Between songs it uses your theme’s colours. It takes the place of Environments, Living wallpaper or Span while it’s on.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="backdropEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put the backdrop behind the icons</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview"><canvas id="backdropPreview"></canvas></div>
+
+          <h2 class="panel__title">Behaviour</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="backdropMotion">Motion</label><output id="backdropMotionValue">100%</output></div>
+              <input type="range" id="backdropMotion" min="0" max="2" step="0.05" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="backdropDim">Darken</label><output id="backdropDimValue">25%</output></div>
+              <input type="range" id="backdropDim" min="0" max="0.8" step="0.05" />
+            </div>
+          </div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="backdropPulse" /><span class="toggle__track"></span><span class="toggle__text"><strong>Brighten on the kick</strong><em>A soft flash of colour on every beat</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Screens</h2>
+          <div class="segmented" id="backdropDisplays"></div>
+        </section>
+
+        <!-- Cursor trail -->
+        <section class="panel" id="trail" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Cursor trail</h1>
+          </div>
+
+          <h2 class="panel__title">Light that follows your mouse</h2>
+          <p class="panel__hint">A ribbon, sparks or rings behind the pointer that react to the music. It never gets in the way of a click, and once the mouse rests it fades out to nothing. Move the mouse over the preview to try it.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="trailEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Turn on the cursor trail</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview"><canvas id="trailPreview"></canvas></div>
+
+          <h2 class="panel__title">Look</h2>
+          <div class="segmented" id="trailStyle"></div>
+
+          <h2 class="panel__title">Colour</h2>
+          <div class="segmented" id="trailColorMode"></div>
+          <div class="palette" id="trailPalette" hidden>
+            <div class="palette__bar" id="trailPaletteBar"></div>
+            <div class="palette__stops">
+              <label class="palette__stop"><input type="color" class="accent__input" id="trailColor0" /><span>One</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="trailColor1" /><span>Two</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="trailColor2" /><span>Three</span></label>
+              <button type="button" class="button" id="trailSurprise">Surprise me</button>
+            </div>
+          </div>
+
+          <h2 class="panel__title">Size</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="trailSize">Size</label><output id="trailSizeValue">100%</output></div>
+              <input type="range" id="trailSize" min="0.4" max="2" step="0.05" />
+            </div>
+          </div>
+
+          <h2 class="panel__title">Screens</h2>
+          <div class="segmented" id="trailDisplays"></div>
+        </section>
+
+        <!-- Waves -->
+        <section class="panel" id="waves" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Waves</h1>
+          </div>
+
+          <h2 class="panel__title">Ribbons of light across the desktop</h2>
+          <p class="panel__hint">Ribbons that run the whole width of your screens, over your wallpaper and behind the icons. They swell with the bass, and every kick sends a ripple out to both edges. Put any other widget over them and they fade away around it on their own, so the widget sits on top of them; move it and they close up again.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="wavesEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Put the waves on the desktop</strong><em>Starts with the app from now on, until you turn it off</em></span></label>
+          </div>
+
+          <div class="scenepreview scenepreview--wide"><canvas id="wavesPreview"></canvas></div>
+
+          <h2 class="panel__title">Colour</h2>
+          <div class="segmented" id="wavesColorMode"></div>
+          <div class="palette" id="wavesPalette" hidden>
+            <div class="palette__bar" id="wavesPaletteBar"></div>
+            <div class="palette__stops">
+              <label class="palette__stop"><input type="color" class="accent__input" id="wavesColor0" /><span>One</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="wavesColor1" /><span>Two</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="wavesColor2" /><span>Three</span></label>
+              <button type="button" class="button" id="wavesSurprise">Surprise me</button>
+            </div>
+          </div>
+
+          <h2 class="panel__title">Look</h2>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="wavesY">Position</label><output id="wavesYValue">Middle</output></div>
+              <input type="range" id="wavesY" min="0.1" max="0.9" step="0.01" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="wavesSize">Height</label><output id="wavesSizeValue">100%</output></div>
+              <input type="range" id="wavesSize" min="0.5" max="2" step="0.05" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="wavesOpacity">Brightness</label><output id="wavesOpacityValue">90%</output></div>
+              <input type="range" id="wavesOpacity" min="0.2" max="1" step="0.05" />
+            </div>
+          </div>
+
+          <h2 class="panel__title">Smoothness</h2>
+          <p class="panel__hint">How often the ribbons are redrawn. This is what decides how much processor they use: Light uses about half of what Smooth does. They stop drawing altogether while a window covers them.</p>
+          <div class="segmented" id="wavesRate"></div>
+
+          <h2 class="panel__title">Around other widgets</h2>
+          <p class="panel__hint">Fade is how far from a widget the ribbons thin out to nothing; at 0% they run straight through it. Shade darkens the wallpaper underneath it.</p>
+          <div class="fields">
+            <div class="field">
+              <div class="field__head"><label for="wavesFade">Fade</label><output id="wavesFadeValue">50%</output></div>
+              <input type="range" id="wavesFade" min="0" max="1" step="0.05" />
+            </div>
+            <div class="field">
+              <div class="field__head"><label for="wavesShade">Shade</label><output id="wavesShadeValue">40%</output></div>
+              <input type="range" id="wavesShade" min="0" max="0.9" step="0.05" />
+            </div>
+          </div>
+
+          <h2 class="panel__title">Screens</h2>
+          <div class="segmented" id="wavesDisplays"></div>
+        </section>
+
+        <!-- Mood sync -->
+        <section class="panel" id="mood" data-rail="widgets" hidden>
+          <div class="crumb">
+            <button type="button" class="crumb__back" data-back="widgets">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+              <span>Widgets</span>
+            </button>
+            <h1 class="crumb__title">Mood sync</h1>
+          </div>
+
+          <h2 class="panel__title">Every widget, in the song’s colours</h2>
+          <p class="panel__hint">Takes the colours from the cover of whatever is playing and gives them to the visualizer, the lyrics and every other widget at once, whatever colours they’re set to. When the song changes, so does everything else. With nothing playing, each widget goes back to its own colours.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="moodSync" /><span class="toggle__track"></span><span class="toggle__text"><strong>Match everything to the album art</strong><em>Overrides each widget’s own colour setting while a song has a cover</em></span></label>
+          </div>
+
+          <div class="moodpreview" id="moodPreview">
+            <div class="moodpreview__cover" id="moodCover"></div>
+            <div class="moodpreview__swatches" id="moodSwatches"></div>
+            <p class="panel__hint" id="moodNote">Play something with a cover to see its colours here.</p>
+          </div>
+        </section>
+
+        <!-- ----------------------------------------------------- screensaver -->
+        <!-- ----------------------------------------------------- full screen -->
+        <section class="panel" id="stage" data-rail="stage" hidden>
+          <h2 class="panel__title">Full screen</h2>
+          <p class="panel__hint">Whatever is playing, given the whole display: the cover in the middle with the visualizer around it, and play, pause and skip. <kbd>Ctrl+Alt+F</kbd> from anywhere, <kbd>Esc</kbd> to leave. Move the mouse away and the text and buttons fade out, leaving the visualizer centred on the screen.</p>
+          <div class="row">
+            <button type="button" class="button button--primary" id="stageOpen">Go full screen</button>
+          </div>
+
+          <h2 class="panel__title">Mode</h2>
+          <p class="panel__hint">Visualizer puts the bars or ring around a small cover. Album art gives the cover most of the screen and makes the lights in it glow and twinkle with the music. <kbd>A</kbd> switches between them while full screen.</p>
+          <div class="styles styles--stage" id="stageMode"></div>
+
+          <h2 class="panel__title">Background</h2>
+          <p class="panel__hint">What fills the screen behind it all.</p>
+          <div class="styles styles--stage" id="stageBackgrounds"></div>
+
+          <h2 class="panel__title">Visualizer</h2>
+          <p class="panel__hint">Its own style, or whatever the desktop widget is set to.</p>
+          <div class="segmented segmented--wrap" id="stageStyle"></div>
+
+          <h2 class="panel__title">Colour</h2>
+          <p class="panel__hint">Album colours reads them off the cover of each track, so the visualizer matches whatever is playing.</p>
+          <div class="segmented segmented--wrap" id="stageTheme"></div>
+
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="stageRipple" /><span class="toggle__track"></span><span class="toggle__text"><strong>Bass ripple</strong><em>A soft ring leaves the cover on every bass hit</em></span></label>
+            <label class="toggle"><input type="checkbox" id="stageHiRes" /><span class="toggle__track"></span><span class="toggle__text"><strong>High-resolution covers</strong><em>Finds a sharper copy of the cover on Apple Music or Deezer by track name, instead of the player's small thumbnail</em></span></label>
+          </div>
+        </section>
+
+        <section class="panel" id="saver" data-rail="saver" hidden>
+          <h2 class="panel__title">Screen saver <span class="beta">Beta</span></h2>
+          <p class="panel__hint">Registers with Windows as a real screen saver, so it starts on its own after your machine goes idle — full-screen scenes or your widget's visualizer, with the clock and whatever is playing.</p>
+          <p class="panel__hint">This is a beta feature: it works, but expect rough edges, and things may change.</p>
+
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="saverEnabled" /><span class="toggle__track"></span><span class="toggle__text"><strong>Use as my screen saver</strong><em>Replaces the current one; turning this off puts it back</em></span></label>
+          </div>
+          <p class="panel__hint" id="saverStatus"></p>
+
+          <h2 class="panel__title">Start after</h2>
+          <div class="segmented" id="saverTimeout"></div>
+
+          <h2 class="panel__title">Scene</h2>
+          <p class="panel__hint">Built for the whole screen rather than a corner of it, and all of them move with the music.</p>
+          <div class="styles" id="saverScenes"></div>
+
+          <h2 class="panel__title">Or instead</h2>
+          <div class="segmented segmented--wrap" id="saverStyle"></div>
+
+          <h2 class="panel__title">Colour</h2>
+          <p class="panel__hint">Its own palette, separate from the widget's. Custom takes any three colours as the gradient, start to end.</p>
+          <div class="swatches swatches--saver" id="saverSwatches"></div>
+          <div class="palette" id="saverPalette" hidden>
+            <div class="palette__bar" id="saverPaletteBar"></div>
+            <div class="palette__stops">
+              <label class="palette__stop"><input type="color" class="accent__input" id="saverColor0" /><span>Start</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="saverColor1" /><span>Middle</span></label>
+              <label class="palette__stop"><input type="color" class="accent__input" id="saverColor2" /><span>End</span></label>
+              <button type="button" class="button" id="saverSurprise">Surprise me</button>
+            </div>
+          </div>
+          <div class="accent">
+            <label class="accent__label" for="saverBackground">Background</label>
+            <input type="color" id="saverBackground" class="accent__input" value="#000000" />
+            <output class="accent__value" id="saverBackgroundValue">#000000</output>
+            <button type="button" class="button" id="saverBackgroundReset">Black</button>
+          </div>
+
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="saverClock" /><span class="toggle__track"></span><span class="toggle__text"><strong>Show the clock</strong><em>Time and date in the corner</em></span></label>
+          </div>
+
+          <div class="row">
+            <button type="button" class="button" id="saverPreview">Preview now</button>
+          </div>
+          <p class="panel__hint">Move the mouse or press a key to come back.</p>
+        </section>
+
+        <!-- -------------------------------------------------------- profiles -->
+        <section class="panel" id="profiles" data-rail="profiles" hidden>
+          <h2 class="panel__title">Profiles</h2>
+          <p class="panel__hint">A profile remembers your whole layout: which widgets are on, where each one sits, and how it looks. Save one for work, one for gaming and one for the evening, then switch between them here or from the tray icon.</p>
+          <div class="row weathersearch">
+            <label class="textfield"><span>Save the layout you have now as</span><input type="text" id="profileName" placeholder="Work, Gaming, Night…" maxlength="40" spellcheck="false" autocomplete="off" /></label>
+            <button type="button" class="button button--primary" id="profileSave">Save profile</button>
+          </div>
+          <p class="panel__hint" id="profileStatus"></p>
+
+          <div class="profiles" id="profileList"></div>
+          <datalist id="profileApps"></datalist>
+
+          <h2 class="panel__title">Switching on their own</h2>
+          <p class="panel__hint">Give a profile a time and Weyv switches to it when that time comes. Give it an app and it takes over for as long as that app is open, then hands back to the one you had. If you pick a profile yourself, it stays until the next one’s time.</p>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="profileAuto" /><span class="toggle__track"></span><span class="toggle__text"><strong>Switch profiles automatically</strong><em>By time of day, and by which app is open</em></span></label>
+          </div>
+        </section>
+
+        <!-- ---------------------------------------------------------- system -->
+        <section class="panel" id="system" data-rail="system" hidden>
+          <h2 class="panel__title" id="proSection">Weyv Pro</h2>
+          <div id="proFree">
+            <p class="panel__hint">The visualizer, clock and lyrics are free for good. Pro adds every other widget: Now playing, Orb, Vinyl, Waterfall, Scope, Particles, Terrain, Meters, Snow, Environments, Living wallpaper, Screen glow, Span, Fluid, Album backdrop, Cursor trail, Waves, Listening stats, Calendar, Weather, System monitor, Mood sync, Profiles and the newer lyric styles. One payment of $9.99, every future update included.</p>
+            <div class="row">
+              <button type="button" class="button button--primary" id="proBuy">Get Pro · $9.99</button>
+              <button type="button" class="button" id="proTrial" data-pro-trial hidden>Try Pro free for 7 days</button>
+            </div>
+            <label class="textfield"><span>Already bought? Paste your Pro key</span><input type="text" id="proKey" placeholder="WEYV-…" spellcheck="false" autocomplete="off" /></label>
+            <div class="row">
+              <button type="button" class="button" id="proActivate">Unlock Pro</button>
+            </div>
+            <p class="panel__hint" id="proStatus">Your key is on the page you see after paying. Lost it? Get it again on the website from <em>Already bought?</em>, with your email and Stripe receipt number.</p>
+          </div>
+          <div class="accent" id="proOwned" hidden>
+            <span class="accent__label" id="proOwner">Pro is unlocked.</span>
+            <button type="button" class="button button--primary" id="proTrialBuy" data-pro-buy hidden>Get Pro · $9.99</button>
+            <button type="button" class="button button--danger" id="proRemove">Remove key</button>
+          </div>
+
+          <h2 class="panel__title">Startup</h2>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="launchAtLogin" /><span class="toggle__track"></span><span class="toggle__text"><strong>Launch at login</strong><em>Start with Windows, straight onto the wallpaper</em></span></label>
+          </div>
+
+          <h2 class="panel__title">Performance</h2>
+          <p class="panel__hint">Drawing a transparent window costs far more than the audio maths behind it, so frame rate is the main lever. The widget drops to 20fps on its own when nothing is playing.</p>
+          <div class="segmented" id="frameRate"></div>
+
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="pauseWhenCovered" /><span class="toggle__track"></span><span class="toggle__text"><strong>Pause when covered</strong><em>Stop drawing entirely while other windows hide the widget</em></span></label>
+            <label class="toggle"><input type="checkbox" id="pauseWhenGaming" /><span class="toggle__track"></span><span class="toggle__text"><strong>Pause when gaming</strong><em>Stop every widget drawing while a full-screen game is in front, even on another monitor</em></span></label>
+            <label class="toggle"><input type="checkbox" id="performanceMode" /><span class="toggle__track"></span><span class="toggle__text"><strong>Ultra CPU &amp; Battery Saver</strong><em>Optimizes software rasterization, eliminates memory overhead, and scales battery frame budgeting for smooth 60fps on integrated CPU or battery</em></span></label>
+          </div>
+          <p class="panel__hint" id="perfNote"></p>
+
+          <h2 class="panel__title">Shortcuts</h2>
+          <dl class="facts">
+            <div><dt>Hide or show the widget</dt><dd><kbd id="hotkey">Ctrl+Alt+M</kbd></dd></div>
+            <div><dt>Cycle visualizer</dt><dd>Double-click the card</dd></div>
+            <div><dt>Reopen this window</dt><dd>Click the tray icon</dd></div>
+          </dl>
+
+          <h2 class="panel__title">Updates</h2>
+          <p class="panel__hint">Weyv checks the website for new versions every few hours and asks before updating. You can always keep the version you have.</p>
+          <div class="accent">
+            <span class="accent__label" id="updateStatus">—</span>
+            <button type="button" class="button" id="updateCheck">Check now</button>
+            <button type="button" class="button button--primary" id="updateInstall" hidden>Update now</button>
+          </div>
+
+          <h2 class="panel__title">About</h2>
+          <dl class="facts">
+            <div><dt>Version</dt><dd id="version">—</dd></div>
+            <div><dt>Audio capture</dt><dd id="captureMode">—</dd></div>
+            <div><dt>Settings file</dt><dd>%APPDATA%\weyv\settings.json</dd></div>
+          </dl>
+
+          <div class="row">
+            <button type="button" class="button button--danger" id="quit">Quit Weyv</button>
+          </div>
+          <p class="panel__hint">Closing this window leaves the widget running on your desktop.</p>
+        </section>
+      </div>
+
+      <!-- ------------------------------------------------------------ preview -->
+      <aside class="preview" id="preview" hidden>
+        <div class="preview__frame">
+          <div class="preview__card" id="previewCard">
+            <div class="preview__backdrop" aria-hidden="true"></div>
+            <div class="artfield" id="previewArtfield" aria-hidden="true"></div>
+            <canvas id="previewCanvas"></canvas>
+            <div class="track" id="previewTrack">
+              <img class="track__art" id="previewArt" alt="" />
+              <span class="track__text">
+                <span class="track__line track__line--title"><span id="previewTitle"></span></span>
+                <span class="track__line track__line--artist"><span id="previewArtist"></span></span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="preview__facts">
+          <div><span>Style</span><strong id="factStyle">Bars</strong></div>
+          <div><span>Theme</span><strong id="factTheme">Nebula</strong></div>
+          <div><span>Placement</span><strong id="factLayer">Desktop</strong></div>
+          <div><span>Size</span><strong id="factSize">380 × 380</strong></div>
+        </div>
+      </aside>
+    </main>
+
+    <script src="../shared/presets.js"></script>
+    <script src="../renderer/pcm-analyser.js"></script>
+    <script src="../renderer/audio.js"></script>
+    <script src="../renderer/visualizers.js"></script>
+    <script src="../saver/scenes.js"></script>
+    <script src="../shared/cover-palette.js"></script>
+    <script src="../stage/backgrounds.js"></script>
+    <script src="../stage/artwork.js"></script>
+    <script src="../clock/face.js"></script>
+    <script src="../lyrics/view.js"></script>
+    <script src="../wallpaper/layers.js"></script>
+    <script src="../glow/styles.js"></script>
+    <script src="../fluid/sim.js"></script>
+    <script src="../fluid/scene.js"></script>
+    <script src="dashboard.js"></script>
+    <script src="../boxviz/scenes.js"></script>
+    <script src="features.js"></script>
+    <script src="../info/cards.js"></script>
+    <script src="../backdrop/scene.js"></script>
+    <script src="../trail/scene.js"></script>
+    <script src="../waves/scene.js"></script>
+    <script src="more.js"></script>
+    <script src="profiles.js"></script>
+  </body>
+</html>

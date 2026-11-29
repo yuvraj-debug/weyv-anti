@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:;" />
+    <title>Weyv Lyrics</title>
+    <link rel="stylesheet" href="view.css" />
+    <link rel="stylesheet" href="lyrics.css" />
+  </head>
+  <body>
+    <!-- The same container as the visualizer widget (src/renderer/index.html). -->
+    <div class="stage" id="stage">
+      <div class="words" id="words"></div>
+      <div class="placeholder">Lyrics show up here when music plays</div>
+
+      <div class="controls" id="controls">
+        <button type="button" class="chip" data-action="settings" title="Lyrics settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2" />
+            <path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" />
+          </svg>
+        </button>
+        <button type="button" class="chip" data-action="lock" title="Lock in place (unlock from the dashboard or tray)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="9" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+        </button>
+        <button type="button" class="chip chip--quiet" data-action="hide" title="Hide the lyrics (turn them back on from the tray)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+
+      <button type="button" class="grip" id="grip" title="Drag to resize" aria-label="Resize">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M11 4L4 11M11 8l-3 3" /></svg>
+      </button>
+    </div>
+
+    <script src="../shared/presets.js"></script>
+    <script src="../shared/cover-palette.js"></script>
+    <script src="view.js"></script>
+    <script src="lyrics.js"></script>
+  </body>
+</html>

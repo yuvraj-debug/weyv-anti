@@ -1,0 +1,759 @@
+/*
+ * The lyrics widget's styles; see view.js. Shared by the lyrics window and the
+ * dashboard previews. Everything sizes from --lyr-size (set from the box) and
+ * --fit (a line shrunk to fit), and there is no container: the words sit
+ * straight on the wallpaper.
+ */
+
+.lyr {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-family: var(--lyr-font);
+  font-stretch: var(--lyr-stretch);
+  font-weight: var(--lyr-weight);
+  font-size: var(--lyr-size, 32px);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--lyr-solid);
+  text-align: center;
+  overflow-wrap: break-word;
+  pointer-events: none;
+}
+
+.lyr.is-left {
+  text-align: left;
+  justify-items: start;
+}
+
+.lyr.is-right {
+  text-align: right;
+  justify-items: end;
+}
+
+.lyr.is-upper {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.lyr.is-lower {
+  text-transform: lowercase;
+}
+
+/*
+ * Gradient ink runs top to bottom, so every word carries the whole gradient
+ * and a line reads as one colour story however it wraps.
+ */
+.lyr.is-gradient .lyr-w,
+.lyr.is-gradient .lyr-sub__now,
+.lyr.is-gradient .lyr-type__line,
+.lyr.is-gradient .lyr-message__title {
+  background-image: var(--lyr-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Room for descenders, which the clip would otherwise cut off. */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+/*
+ * Shadow and glow go on as drop-shadow filters, not text-shadow: text-shadow
+ * would paint over gradient ink.
+ */
+.lyr.is-shadow {
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 22px rgba(0, 0, 0, 0.35));
+}
+
+.lyr.is-glow {
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--lyr-glow) 70%, transparent));
+}
+
+.lyr.is-shadow.is-glow {
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 16px color-mix(in srgb, var(--lyr-glow) 70%, transparent));
+}
+
+/* ------------------------------------------------------------------- shared */
+
+.lyr-slot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 3%;
+}
+
+.lyr.is-left .lyr-slot {
+  justify-items: start;
+}
+
+.lyr.is-right .lyr-slot {
+  justify-items: end;
+}
+
+/* Everything in a slot shares the one cell, so an outgoing line can overlap the next. */
+.lyr-slot > * {
+  grid-area: 1 / 1;
+  max-width: 100%;
+}
+
+.lyr-line {
+  font-size: calc(1em * var(--fit, 1));
+}
+
+/* A note in place of lyrics: nothing found, instrumental. */
+.lyr-message {
+  display: grid;
+  gap: 0.3em;
+  font-size: 0.5em;
+  opacity: 0;
+  transform: translateY(0.3em);
+  transition: opacity 600ms ease, transform 600ms ease;
+}
+
+.lyr-message.is-in {
+  opacity: 0.75;
+  transform: none;
+}
+
+.lyr-message.is-out {
+  opacity: 0;
+}
+
+.lyr-message__title {
+  font-weight: 650;
+}
+
+.lyr-message__detail {
+  font-size: 0.62em;
+  font-weight: 450;
+  opacity: 0.7;
+}
+
+.lyr-float {
+  position: absolute;
+  inset: 0;
+  place-content: center;
+}
+
+/* --------------------------------------------------------------------- flow */
+
+.lyr--flow {
+  place-items: stretch;
+  font-size: calc(var(--lyr-size) * 1);
+}
+
+/* The rows above and below fade out rather than hitting the edge. */
+.lyr--flow {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+
+.lyr-column {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 50%;
+  transform: translateY(var(--y, 0));
+  transition: transform 760ms cubic-bezier(0.22, 0.8, 0.2, 1), opacity 500ms ease;
+}
+
+/* Nothing being sung: nothing shown, not even the rows waiting their turn. */
+.lyr-column.is-empty {
+  opacity: 0;
+}
+
+.lyr-row {
+  padding: 0.16em 0;
+  opacity: calc(0.42 - var(--d, 3) * 0.07);
+  filter: blur(calc(var(--d, 3) * 0.9px));
+  transform: scale(0.92);
+  transform-origin: center;
+  transition: opacity 560ms ease, filter 560ms ease, transform 560ms cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+.lyr.is-left .lyr-row {
+  transform-origin: left center;
+}
+
+.lyr.is-right .lyr-row {
+  transform-origin: right center;
+}
+
+.lyr-row.is-current {
+  opacity: 1;
+  filter: none;
+  transform: scale(calc(1 + var(--beat, 0) * 0.035));
+}
+
+/* The current line lights up word by word. */
+.lyr-row.is-current .lyr-w {
+  opacity: 0.38;
+  transition: opacity 260ms ease;
+}
+
+.lyr-row.is-current .lyr-w.is-on {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------- reel */
+
+/* Faded top and bottom, like the flow. */
+.lyr--reel {
+  place-items: stretch;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+}
+
+.lyr-reel {
+  perspective: 700px;
+}
+
+/*
+ * Every row keeps its full-size slot so the column moves by a steady step;
+ * the depth is all transform, so nothing reflows as the reel turns.
+ */
+.lyr-reel__row {
+  font-size: calc(1em * var(--fit, 1));
+  line-height: 1;
+  padding: 0.13em 0;
+  white-space: nowrap;
+  opacity: 0;
+  transform-origin: center;
+  transition:
+    opacity 420ms ease,
+    filter 420ms ease,
+    transform 520ms cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+.lyr.is-left .lyr-reel__row {
+  transform-origin: left center;
+}
+
+.lyr.is-right .lyr-reel__row {
+  transform-origin: right center;
+}
+
+.lyr-reel__row.is-line-start {
+  margin-top: 0.4em;
+}
+
+/* Tipped away the further from the middle it is, like the face of a drum. */
+.lyr-reel__row.is-near {
+  opacity: calc(0.6 - var(--a) * 0.13);
+  filter: blur(calc(var(--a) * 0.8px));
+  /* Nudged outward as well, so the blur of one word never reaches the next. */
+  transform: translateY(calc(var(--s) * 0.08em)) rotateX(calc(var(--s) * -22deg)) scale(calc(0.62 - var(--a) * 0.06));
+}
+
+.lyr-reel__row.is-current {
+  opacity: 1;
+  filter: none;
+  transform: scale(calc(1 + var(--beat, 0) * 0.06));
+}
+
+.lyr-reel.lyr-column {
+  transition: transform 520ms cubic-bezier(0.22, 0.8, 0.2, 1), opacity 500ms ease;
+}
+
+.lyr.is-gradient .lyr-reel__row {
+  background-image: var(--lyr-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ------------------------------------------------------------------- cinema */
+
+.lyr--cinema .lyr-line {
+  letter-spacing: 0.005em;
+  line-height: 1.08;
+  transform: scale(calc(1 + var(--z, 0) * 0.045 + var(--beat, 0) * 0.03));
+  transition: opacity 700ms ease, filter 700ms ease, translate 700ms ease;
+}
+
+.lyr--cinema .lyr-w {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(0.14em);
+  translate: 0 0.32em;
+  transition: opacity 640ms ease, filter 760ms cubic-bezier(0.2, 0.7, 0.1, 1), translate 760ms cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.lyr--cinema .lyr-w.is-on {
+  opacity: 1;
+  filter: blur(0);
+  translate: 0 0;
+}
+
+.lyr--cinema .lyr-line.is-out {
+  opacity: 0;
+  filter: blur(0.12em);
+  translate: 0 -0.22em;
+}
+
+/* ------------------------------------------------------------------ kinetic */
+
+.lyr-kinetic {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0 0.26em;
+  line-height: 0.98;
+  transform: scale(calc(1 + var(--beat, 0) * 0.06));
+  transition: opacity 420ms ease, transform 420ms ease, filter 420ms ease;
+}
+
+.lyr.is-left .lyr-kinetic {
+  justify-content: flex-start;
+}
+
+.lyr.is-right .lyr-kinetic {
+  justify-content: flex-end;
+}
+
+.lyr-kinetic .lyr-w {
+  display: inline-block;
+  font-size: calc(1em * var(--k, 1));
+  opacity: 0;
+  transform: translateY(0.35em) scale(0.55) rotate(var(--r, 0deg));
+  transition: opacity 220ms ease, transform 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lyr-kinetic .lyr-w.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.lyr-kinetic .lyr-w.is-hero {
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+/* Outline words: the colour is in the stroke, whatever the ink. */
+.lyr .lyr-kinetic .lyr-w.is-outline {
+  background: none;
+  color: transparent;
+  -webkit-text-stroke: max(1px, 0.03em) var(--lyr-solid);
+}
+
+.lyr-kinetic.is-out {
+  opacity: 0;
+  transform: scale(1.1);
+  filter: blur(4px);
+}
+
+/* --------------------------------------------------------------- typewriter */
+
+.lyr-type {
+  display: grid;
+  gap: 0.25em;
+  font-size: calc(1em * var(--fit, 1));
+  transition: opacity 260ms ease;
+}
+
+.lyr-type.is-out {
+  opacity: 0;
+}
+
+.lyr-type .lyr-line {
+  font-size: 1em;
+}
+
+.lyr-type__before {
+  font-size: 0.55em;
+  opacity: 0.4;
+}
+
+.lyr-type__rest {
+  visibility: hidden;
+}
+
+/*
+ * The caret takes no room of its own: an inline-block would be a place the
+ * line could break, and it would wrap onto a line by itself mid-word.
+ */
+.lyr-caret {
+  position: relative;
+}
+
+.lyr-caret::after {
+  content: '';
+  position: absolute;
+  left: 0.01em;
+  top: 0.08em;
+  bottom: 0.02em;
+  width: 0.08em;
+  background: var(--lyr-solid);
+  animation: lyr-blink 1s steps(1) infinite;
+}
+
+@keyframes lyr-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------- neon */
+
+.lyr-neon {
+  color: color-mix(in srgb, var(--lyr-glow) 35%, white);
+  text-shadow:
+    0 0 0.04em rgba(255, 255, 255, 0.8),
+    0 0 0.16em var(--lyr-glow),
+    0 0 0.42em var(--lyr-glow),
+    0 0 0.9em color-mix(in srgb, var(--lyr-glow) 60%, transparent);
+  animation: lyr-hum 5s ease-in-out infinite;
+  transition: opacity 240ms steps(3);
+}
+
+/* Neon is lit, never gradient-filled. */
+.lyr.is-gradient .lyr-neon .lyr-w {
+  background: none;
+  color: inherit;
+}
+
+.lyr-neon .lyr-neon__c {
+  opacity: 0;
+}
+
+.lyr-neon.is-in .lyr-neon__c {
+  animation: lyr-switch-on 900ms linear var(--delay, 0ms) forwards;
+}
+
+.lyr-neon.is-out {
+  opacity: 0;
+}
+
+@keyframes lyr-switch-on {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  20% { opacity: 0.15; }
+  34% { opacity: 1; }
+  44% { opacity: 0.35; }
+  56%, 100% { opacity: 1; }
+}
+
+@keyframes lyr-hum {
+  0%, 100% { opacity: 1; }
+  47% { opacity: 1; }
+  48% { opacity: 0.86; }
+  50% { opacity: 1; }
+  73% { opacity: 0.94; }
+}
+
+/* ----------------------------------------------------------------- subtitle */
+
+.lyr-sub {
+  display: grid;
+  gap: 0.3em;
+  opacity: 0;
+  translate: 0 0.2em;
+  transition: opacity 320ms ease, translate 320ms ease;
+}
+
+.lyr-sub.is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.lyr-sub.is-out {
+  opacity: 0;
+  translate: 0 -0.2em;
+}
+
+.lyr-sub__now {
+  font-size: calc(1em * var(--fit, 1));
+}
+
+.lyr-sub__next {
+  font-size: calc(0.6em * var(--fit, 1));
+  font-weight: 500;
+  opacity: 0.45;
+}
+
+/* -------------------------------------------------------------------- stack */
+
+.lyr--stack {
+  place-items: stretch;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+/* The glide overshoots a touch and settles, so each new line lands. */
+.lyr-stack.lyr-column {
+  transition: transform 820ms cubic-bezier(0.34, 1.3, 0.64, 1), opacity 500ms ease;
+}
+
+/* Only the lines either side of the current one show, small and well out of focus. */
+.lyr-stack .lyr-row {
+  opacity: max(0, 0.6 - var(--d, 3) * 0.25);
+  filter: blur(calc(var(--d, 3) * 2.5px));
+  transform: scale(0.62);
+  transition: opacity 560ms ease, filter 560ms ease, transform 820ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+/* Shrunk rows keep their full height in the column; pull them together a little. */
+.lyr-stack .lyr-row:not(.is-current) {
+  margin: -0.14em 0;
+}
+
+.lyr-stack .lyr-row.is-current {
+  opacity: 1;
+  filter: none;
+  transform: scale(calc(1 + var(--beat, 0) * 0.05));
+}
+
+/* Each word springs up into place as it is sung. */
+.lyr-stack .lyr-row.is-current .lyr-w {
+  display: inline-block;
+  opacity: 0.3;
+  translate: 0 0.25em;
+  filter: blur(0.05em);
+  transition: opacity 300ms ease, translate 520ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 400ms ease;
+}
+
+.lyr-stack .lyr-row.is-current .lyr-w.is-on {
+  opacity: 1;
+  translate: 0 0;
+  filter: none;
+}
+
+/* --------------------------------------------------------------------- rise */
+
+.lyr-rise {
+  opacity: 0;
+  transition: opacity 500ms ease, filter 600ms ease, translate 600ms ease;
+}
+
+.lyr-rise.is-in {
+  opacity: 1;
+}
+
+.lyr-rise.is-out {
+  opacity: 0;
+  filter: blur(0.1em);
+  translate: 0 -0.25em;
+}
+
+.lyr-rise .lyr-w {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* Letters wait low and hazy, then rise one after another, each a beat behind the last. */
+.lyr-rise .lyr-c {
+  display: inline-block;
+  opacity: 0.28;
+  filter: blur(0.06em);
+  translate: 0 0.3em;
+  transition:
+    opacity 360ms ease calc(var(--i, 0) * 28ms),
+    filter 460ms ease calc(var(--i, 0) * 28ms),
+    translate 560ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i, 0) * 28ms);
+}
+
+.lyr-rise .lyr-w.is-on .lyr-c {
+  opacity: 1;
+  filter: none;
+  translate: 0 0;
+}
+
+/* Letters move on their own, so the gradient goes on each letter, not the word. */
+.lyr.is-gradient .lyr-rise .lyr-w {
+  background: none;
+  color: inherit;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.lyr.is-gradient .lyr-rise .lyr-c {
+  background-image: var(--lyr-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+/* ---------------------------------------------------------------------- pop */
+
+.lyr-pop {
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  opacity: 0;
+  transform: rotate(calc(var(--r, 0deg) * -3)) scale(0.35);
+  transition: opacity 160ms ease, transform 420ms cubic-bezier(0.34, 1.7, 0.64, 1), filter 380ms ease;
+}
+
+.lyr-pop.is-in {
+  opacity: 1;
+  transform: rotate(var(--r, 0deg)) scale(calc(1 + var(--beat, 0) * 0.1));
+}
+
+/* Bursts outward and blurs away as the next words pop in over it. */
+.lyr-pop.is-out {
+  opacity: 0;
+  transform: rotate(var(--r, 0deg)) scale(1.35);
+  filter: blur(6px);
+  transition: opacity 340ms ease, transform 380ms ease-out, filter 340ms ease;
+}
+
+/* ------------------------------------------------------------------ karaoke */
+
+.lyr-kara {
+  opacity: 0;
+  translate: 0 0.15em;
+  transition: opacity 400ms ease, translate 400ms ease;
+}
+
+.lyr-kara.is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.lyr-kara.is-out {
+  opacity: 0;
+  translate: 0 -0.15em;
+}
+
+/* Each word is two copies: a dim one underneath and a lit one revealed left to right by --p. */
+.lyr-kara .lyr-w {
+  position: relative;
+  display: inline-block;
+}
+
+.lyr-kara__base {
+  opacity: 0.32;
+}
+
+.lyr-kara__fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  /* A soft leading edge, which starts just off the left so nothing shows at 0. */
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--p, 0) * (100% + 0.3em) - 0.3em), transparent calc(var(--p, 0) * (100% + 0.3em)));
+  mask-image: linear-gradient(90deg, #000 calc(var(--p, 0) * (100% + 0.3em) - 0.3em), transparent calc(var(--p, 0) * (100% + 0.3em)));
+}
+
+.lyr.is-gradient .lyr-kara .lyr-w {
+  background: none;
+  color: inherit;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.lyr.is-gradient .lyr-kara__base,
+.lyr.is-gradient .lyr-kara__fill {
+  background-image: var(--lyr-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.12em;
+}
+
+/* ------------------------------------------------------------------- motion */
+
+/* ------------------------------------------------------------------ scatter */
+
+.lyr-scatter {
+  position: absolute;
+  inset: 0;
+}
+
+.lyr-scatter__word {
+  position: absolute;
+  font-size: calc(var(--lyr-size, 32px) * var(--k, 1));
+  white-space: nowrap;
+  opacity: 0;
+  transform: rotate(var(--r, 0deg)) scale(0.4);
+  transition: opacity 160ms ease, transform 380ms cubic-bezier(0.34, 1.6, 0.64, 1), filter 460ms ease;
+}
+
+.lyr-scatter__word.is-in {
+  opacity: 1;
+  transform: rotate(var(--r, 0deg)) scale(calc(1 + var(--beat, 0) * 0.08));
+}
+
+.lyr-scatter__word.is-out {
+  opacity: 0;
+  filter: blur(6px);
+  transition: opacity 460ms ease, filter 460ms ease;
+}
+
+/*
+ * Cinematic motion, on top of whichever style is chosen. Everything is driven
+ * by --beat (each kick, decaying) and scaled by --lyr-motion. It uses the
+ * individual `scale` / `translate` properties and filters, which stack with
+ * the transforms the styles animate rather than replacing them.
+ */
+
+.lyr[class*="is-motion-"] .lyr-w {
+  display: inline-block;
+  transition: scale 90ms ease-out, translate 90ms ease-out, filter 120ms ease-out, opacity 400ms ease;
+}
+
+/* Pulse: the words being sung throb on every kick. */
+.lyr.is-motion-pulse .lyr-w.is-on,
+.lyr.is-motion-pulse .lyr-sub__now,
+.lyr.is-motion-pulse .lyr-type__line,
+.lyr.is-motion-pulse .lyr-reel__row.is-current {
+  scale: calc(1 + var(--beat, 0) * 0.16 * var(--lyr-motion, 1));
+}
+
+/* Stretch: the line pulls wide and squashes down on the kick, like rubber. */
+.lyr.is-motion-stretch .lyr-line,
+.lyr.is-motion-stretch .lyr-sub__now,
+.lyr.is-motion-stretch .lyr-reel__row.is-current {
+  scale: calc(1 + var(--beat, 0) * 0.09 * var(--lyr-motion, 1)) calc(1 - var(--beat, 0) * 0.07 * var(--lyr-motion, 1));
+  letter-spacing: calc(var(--beat, 0) * 0.07em * var(--lyr-motion, 1));
+  transition: scale 110ms ease-out, letter-spacing 110ms ease-out;
+}
+
+/* Glow: sung words light up, flaring with the music. */
+.lyr.is-motion-glow .lyr-w.is-on,
+.lyr.is-motion-glow .lyr-sub__now,
+.lyr.is-motion-glow .lyr-type__line,
+.lyr.is-motion-glow .lyr-reel__row.is-current {
+  filter: drop-shadow(0 0 calc((0.12em + var(--beat, 0) * 0.5em) * var(--lyr-motion, 1)) var(--lyr-glow))
+    brightness(calc(1 + var(--beat, 0) * 0.45 * var(--lyr-motion, 1)));
+}
+
+.lyr.is-motion-glow .lyr-w:not(.is-on) {
+  opacity: 0.55;
+}
+
+/* Dissolve: words condense out of a haze as they're sung and evaporate upward when the line ends. */
+.lyr.is-motion-dissolve .lyr-w:not(.is-on) {
+  opacity: 0.25;
+  filter: blur(calc(0.12em * var(--lyr-motion, 1)));
+  translate: 0 calc(0.12em * var(--lyr-motion, 1));
+}
+
+.lyr.is-motion-dissolve .lyr-w.is-on {
+  filter: blur(calc(var(--beat, 0) * 0.04em * var(--lyr-motion, 1)));
+  transition: scale 90ms ease-out, translate 500ms ease-out, filter 500ms ease-out, opacity 500ms ease;
+}
+
+.lyr.is-motion-dissolve .is-out .lyr-w,
+.lyr.is-motion-dissolve .lyr-line.is-out .lyr-w {
+  opacity: 0;
+  filter: blur(calc(0.4em * var(--lyr-motion, 1)));
+  translate: 0 calc(-0.5em * var(--lyr-motion, 1));
+  scale: 1.08;
+  transition: opacity 700ms ease, filter 700ms ease, translate 900ms ease-out, scale 900ms ease-out;
+}
+
+.lyr.is-motion-dissolve .is-out .lyr-w:nth-child(2n),
+.lyr.is-motion-dissolve .lyr-line.is-out .lyr-w:nth-child(2n) {
+  transition-delay: 90ms;
+}
+
+.lyr.is-motion-dissolve .is-out .lyr-w:nth-child(3n),
+.lyr.is-motion-dissolve .lyr-line.is-out .lyr-w:nth-child(3n) {
+  transition-delay: 180ms;
+}

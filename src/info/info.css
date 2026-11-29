@@ -1,0 +1,856 @@
+/*
+ * The information widgets: the lyrics container (../lyrics/lyrics.css), a
+ * glow canvas, and the card on top. The card is also used by the dashboard's
+ * previews, so everything here is scoped under .icard and sized in container
+ * units: it scales with whatever box it sits in.
+ *
+ * At rest there is no box: text straight on the wallpaper with a soft shadow.
+ * 'Glass' adds a dark rounded card for busy wallpapers.
+ */
+
+#canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.stage > .icard {
+  position: absolute;
+  inset: 0;
+}
+
+.icard {
+  --accent: #a855f7;
+  --accent-2: #22d3ee;
+  --glow: #a855f7;
+  --beat: 0;
+  container-type: size;
+  color: #fff;
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+  padding: 6cqmin 7cqmin;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.icard.is-glass {
+  inset: 4px;
+  border-radius: 18px;
+  background: rgba(14, 14, 24, 0.62);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 0 calc(4px + var(--beat) * 26px) rgba(255, 255, 255, calc(var(--beat) * 0.12));
+  text-shadow: none;
+}
+
+.icard [hidden] {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------ now playing */
+
+.np {
+  display: flex;
+  gap: 5cqmin;
+  height: 100%;
+  min-width: 0;
+}
+
+.np__main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 5cqmin;
+  height: 100%;
+  min-width: 0;
+}
+
+.np__art {
+  flex: none;
+  height: min(100%, 78cqh);
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  /* Small enough to stay inside the card's padding: a glow the box cuts off shows its edge. */
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4), 0 0 calc(var(--beat) * 9px) var(--glow);
+  transform: scale(calc(1 + var(--beat) * 0.03));
+  transition: transform 60ms linear;
+}
+
+.np__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.np__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5cqh;
+}
+
+.np__title,
+.np__artist {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.np__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  font-size: clamp(12px, 15cqh, 28px);
+}
+
+.np__title-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.np__eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: clamp(10px, 12cqh, 18px);
+  flex: none;
+}
+
+.np__eq-bar {
+  width: 2.5px;
+  height: 100%;
+  background: linear-gradient(to top, var(--accent), var(--accent-2));
+  border-radius: 1.5px;
+  transform-origin: bottom;
+  animation: npEqBounce 0.9s ease-in-out infinite alternate;
+  box-shadow: 0 0 6px var(--glow);
+}
+
+.np__eq-bar:nth-child(1) { animation-delay: 0.1s; animation-duration: 0.75s; }
+.np__eq-bar:nth-child(2) { animation-delay: 0.3s; animation-duration: 1.05s; }
+.np__eq-bar:nth-child(3) { animation-delay: 0.05s; animation-duration: 0.65s; }
+.np__eq-bar:nth-child(4) { animation-delay: 0.4s; animation-duration: 0.9s; }
+.np__eq-bar:nth-child(5) { animation-delay: 0.2s; animation-duration: 0.8s; }
+
+@keyframes npEqBounce {
+  0% { transform: scaleY(0.18); }
+  50% { transform: scaleY(1); }
+  100% { transform: scaleY(0.35); }
+}
+
+.is-empty .np__eq,
+.is-paused .np__eq-bar {
+  animation-play-state: paused;
+  transform: scaleY(0.2);
+}
+
+.np__artist {
+  font-size: clamp(11px, 11cqh, 20px);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.np__bar {
+  height: 4px;
+  margin-top: 2cqh;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  position: relative;
+  transition: height 120ms ease;
+}
+
+.np__bar:hover {
+  height: 7px;
+}
+
+.np__fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 8px var(--glow);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.np__times {
+  display: flex;
+  justify-content: space-between;
+  font-size: clamp(9px, 8cqh, 13px);
+  color: rgba(255, 255, 255, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.np__buttons {
+  display: flex;
+  gap: 3cqw;
+  align-items: center;
+}
+
+.np__button {
+  width: clamp(24px, 20cqh, 38px);
+  height: clamp(24px, 20cqh, 38px);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  transition: background 140ms ease, transform 140ms ease, color 140ms ease;
+}
+
+.np__button:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.np__button:active {
+  transform: scale(0.92);
+}
+
+.np__button--main {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.np__button svg {
+  width: 52%;
+  height: 52%;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.np__empty {
+  display: none;
+  font-size: clamp(12px, 12cqh, 18px);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.np.is-empty .np__main,
+.np.is-empty .np__recent {
+  display: none !important;
+}
+
+.np.is-empty .np__empty {
+  display: block;
+}
+
+/* Recently played: the songs before this one, beside the card when the box is
+   wide, under it when it is tall. */
+
+.np__recent {
+  display: none;
+}
+
+.np[data-style="recent"] .np__recent {
+  flex: 0.8;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2cqh;
+  padding-left: 2cqmin;
+  overflow: hidden;
+}
+
+/* Text straight on the wallpaper, like the song beside it. */
+.np__recenthead {
+  font-size: clamp(9px, 7.5cqh, 13px);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.np__recentlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2.2cqh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.np__song {
+  display: flex;
+  align-items: center;
+  gap: 3cqmin;
+  min-width: 0;
+  flex: none;
+}
+
+/* Fainter the further back it goes. */
+.np__song:nth-child(2) { opacity: 0.8; }
+.np__song:nth-child(3) { opacity: 0.62; }
+.np__song:nth-child(n + 4) { opacity: 0.45; }
+
+.np__thumb {
+  flex: none;
+  width: clamp(18px, 17cqh, 40px);
+  aspect-ratio: 1;
+  border-radius: 5px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.np__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.np__songtext {
+  min-width: 0;
+}
+
+.np__songtitle,
+.np__songartist {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.np__songtitle {
+  font-size: clamp(10px, 8.5cqh, 15px);
+  font-weight: 600;
+}
+
+.np__songartist {
+  font-size: clamp(9px, 7cqh, 13px);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.np__recentnone {
+  font-size: clamp(9px, 7.5cqh, 13px);
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* A tall box stacks the list under the song. */
+@container (aspect-ratio < 1.6) {
+  .np[data-style="recent"] {
+    flex-direction: column;
+    gap: 4cqh;
+  }
+
+  .np[data-style="recent"] .np__main {
+    flex: none;
+    height: 34cqh;
+  }
+
+  .np[data-style="recent"] .np__recent {
+    flex: 1;
+    padding: 1cqh 0 0;
+  }
+
+  .np[data-style="recent"] .np__title { font-size: clamp(12px, 6cqh, 28px); }
+  .np[data-style="recent"] .np__artist { font-size: clamp(11px, 4.5cqh, 20px); }
+  .np[data-style="recent"] .np__button { width: clamp(24px, 8cqh, 38px); height: clamp(24px, 8cqh, 38px); }
+  .np[data-style="recent"] .np__recenthead { font-size: clamp(9px, 3.6cqh, 13px); }
+  .np[data-style="recent"] .np__recentlist { gap: 2cqh; }
+  .np[data-style="recent"] .np__thumb { width: clamp(18px, 8cqh, 44px); }
+  .np[data-style="recent"] .np__songtitle { font-size: clamp(10px, 3.8cqh, 16px); }
+  .np[data-style="recent"] .np__songartist { font-size: clamp(9px, 3.2cqh, 14px); }
+}
+
+/* 3D tilt (playerTilt): the whole card turned on its side like a panel in a
+   game menu, whatever its style. It swings a little on the beat. */
+
+.icard.is-tilted {
+  transform: perspective(900px) rotateY(calc(-22deg + var(--beat) * 4deg)) rotateX(4deg) scale(0.88);
+  transition: transform 90ms linear;
+}
+
+/* Facing left (above) has its left edge further away; facing right
+   (playerTiltSide 'right') is the mirror image. */
+.icard.is-tilted.is-tilt-right {
+  transform: perspective(900px) rotateY(calc(22deg - var(--beat) * 4deg)) rotateX(4deg) scale(0.88);
+}
+
+/* ------------------------------------------------------------------ stats */
+
+.st {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5cqh;
+  height: 100%;
+  justify-content: center;
+}
+
+.st__head {
+  display: flex;
+  align-items: baseline;
+  gap: 3cqw;
+}
+
+.st__big {
+  font-size: clamp(22px, 17cqh, 64px);
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 0 calc(var(--beat) * 12px) var(--glow));
+}
+
+.st__label {
+  font-size: clamp(11px, 6cqh, 18px);
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.st__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5cqh 3cqw;
+  font-size: clamp(10px, 5.5cqh, 15px);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.st__chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.5cqw;
+  height: 22cqh;
+}
+
+.st__col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1cqh;
+}
+
+.st__colbar {
+  flex: 1;
+  width: 100%;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(0deg, var(--accent), var(--accent-2));
+  opacity: 0.55;
+  transform-origin: bottom;
+  transform: scaleY(0.03);
+  transition: transform 400ms ease;
+}
+
+.st__col.is-today .st__colbar {
+  opacity: 1;
+  box-shadow: 0 0 calc(var(--beat) * 16px) var(--glow);
+}
+
+.st__collabel {
+  font-size: clamp(9px, 4.5cqh, 12px);
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.st__top {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1cqh;
+  font-size: clamp(10px, 5.5cqh, 15px);
+}
+
+.st__top li {
+  display: flex;
+  justify-content: space-between;
+  gap: 4cqw;
+}
+
+.st__artist {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.st__time,
+.st__none {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* --------------------------------------------------------------- calendar */
+
+.cal {
+  display: flex;
+  flex-direction: column;
+  gap: 3cqh;
+  height: 100%;
+}
+
+.cal__title {
+  font-size: clamp(13px, 8cqmin, 26px);
+  font-weight: 650;
+}
+
+.cal__grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 1cqmin;
+  font-size: clamp(10px, 5.5cqmin, 18px);
+  font-variant-numeric: tabular-nums;
+}
+
+.cal__dow,
+.cal__day {
+  display: grid;
+  place-items: center;
+}
+
+.cal__dow {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.85em;
+}
+
+.cal__day {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.cal__day.is-weekend {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.cal__day.is-today {
+  position: relative;
+  color: #fff;
+  font-weight: 700;
+  text-shadow: none;
+}
+
+.cal__day.is-today::before {
+  content: "";
+  position: absolute;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0%, var(--accent-2) 100%);
+  opacity: 0.85;
+  transform: scale(calc(1 + var(--beat) * 0.22));
+  box-shadow: 0 0 calc(6px + var(--beat) * 22px) var(--glow);
+  z-index: -1;
+}
+
+.cal__day.is-today {
+  z-index: 0;
+  isolation: isolate;
+}
+
+/* ---------------------------------------------------------------- weather */
+
+.wx {
+  display: flex;
+  flex-direction: column;
+  gap: 4cqh;
+  height: 100%;
+  justify-content: center;
+}
+
+.wx__now {
+  display: flex;
+  align-items: center;
+  gap: 4cqw;
+}
+
+.wx__icon {
+  font-size: clamp(26px, 24cqh, 72px);
+  line-height: 1;
+  font-family: "Segoe UI Emoji", sans-serif;
+  transform: scale(calc(1 + var(--beat) * 0.08));
+  filter: drop-shadow(0 0 calc(var(--beat) * 14px) var(--glow));
+}
+
+.wx__temp {
+  font-size: clamp(26px, 26cqh, 76px);
+  font-weight: 650;
+  line-height: 1;
+}
+
+.wx__side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1cqh;
+}
+
+.wx__label {
+  font-size: clamp(11px, 8cqh, 18px);
+}
+
+.wx__place {
+  font-size: clamp(10px, 7cqh, 15px);
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wx__days {
+  display: flex;
+  justify-content: space-between;
+  gap: 2cqw;
+}
+
+.wx__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5cqh;
+  font-size: clamp(9px, 7cqh, 14px);
+}
+
+.wx__dname {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.wx__dicon {
+  font-family: "Segoe UI Emoji", sans-serif;
+  font-size: 1.4em;
+}
+
+.wx__drange {
+  font-variant-numeric: tabular-nums;
+}
+
+.wx__empty {
+  display: none;
+  font-size: clamp(12px, 9cqh, 16px);
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.wx.is-empty .wx__now,
+.wx.is-empty .wx__days {
+  display: none;
+}
+
+.wx.is-empty .wx__empty {
+  display: block;
+}
+
+/* --------------------------------------------------------- system monitor */
+
+.mon {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4.5cqh;
+  height: 100%;
+  min-width: 0;
+}
+
+.mon__item {
+  min-width: 0;
+}
+
+.mon__head {
+  display: flex;
+  align-items: baseline;
+  gap: 2.5cqw;
+  font-size: clamp(10px, 8cqh, 19px);
+}
+
+.mon[data-count="1"] .mon__head { font-size: clamp(11px, 18cqh, 30px); }
+.mon[data-count="2"] .mon__head { font-size: clamp(11px, 12cqh, 24px); }
+.mon[data-count="3"] .mon__head { font-size: clamp(10px, 9.5cqh, 21px); }
+
+.mon__label {
+  flex: none;
+  font-weight: 600;
+}
+
+.mon__sub {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.8em;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mon__value {
+  flex: none;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.mon__empty {
+  font-size: clamp(11px, 8cqh, 16px);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Meters: a bar under each name. */
+
+.mon__bar {
+  height: clamp(3px, 3cqh, 9px);
+  margin-top: 1.8cqh;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.mon__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 700ms ease;
+  box-shadow: 0 0 calc(2px + var(--beat) * 12px) var(--glow);
+}
+
+/* Graphs: the last minute of each, two to a row. */
+
+.mon[data-look="graphs"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 5cqh 5cqw;
+}
+
+.mon[data-look="graphs"][data-count="1"],
+.mon[data-look="graphs"][data-count="2"] {
+  grid-template-columns: 1fr;
+}
+
+.mon[data-look="graphs"][data-count="3"] .mon__item:last-child {
+  grid-column: span 2;
+}
+
+@container (aspect-ratio > 2.4) {
+  .mon[data-look="graphs"][data-count="2"] {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mon[data-look="graphs"][data-count="3"],
+  .mon[data-look="graphs"][data-count="4"] {
+    grid-template-columns: repeat(var(--n), 1fr);
+  }
+
+  .mon[data-look="graphs"][data-count="3"] .mon__item:last-child {
+    grid-column: auto;
+  }
+}
+
+.mon[data-look="graphs"] .mon__item {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.mon[data-look="graphs"] .mon__head {
+  font-size: clamp(10px, 6.5cqh, 17px);
+}
+
+.mon__graph {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin-top: 1.5cqh;
+  overflow: visible;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.mon__line {
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 calc(2px + var(--beat) * 6px) var(--glow));
+}
+
+.mon__area {
+  stroke: none;
+  opacity: 0.24;
+}
+
+/* Rings: a dial each, side by side. */
+
+.mon[data-look="rings"] {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  gap: 3cqw;
+}
+
+.mon[data-look="rings"] .mon__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5cqh;
+}
+
+.mon__dial {
+  position: relative;
+  width: min(calc(84cqw / var(--n, 4)), 60cqh);
+  aspect-ratio: 1;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.mon__dial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.mon__track,
+.mon__arc {
+  fill: none;
+  stroke-width: 8;
+}
+
+.mon__track {
+  stroke: rgba(255, 255, 255, 0.15);
+}
+
+.mon__arc {
+  stroke-linecap: round;
+  transition: stroke-dasharray 700ms ease;
+  filter: drop-shadow(0 0 calc(1px + var(--beat) * 5px) var(--glow));
+}
+
+.mon__dial .mon__value {
+  position: relative;
+  font-size: 25cqmin;
+}
+
+.mon__item[data-metric="net"] .mon__dial .mon__value {
+  font-size: 15cqmin;
+}
+
+.mon[data-look="rings"] .mon__label {
+  font-size: clamp(10px, 7cqh, 17px);
+}
+
+.mon[data-look="rings"] .mon__sub {
+  flex: none;
+  font-size: clamp(9px, 5.5cqh, 13px);
+  text-align: center;
+  min-height: 1.2em;
+  margin-top: -1.5cqh;
+}
+
+/* A graph's cell is too narrow for the small print beside the name. */
+.mon[data-look="graphs"] .mon__sub {
+  visibility: hidden;
+}

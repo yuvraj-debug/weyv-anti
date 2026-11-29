@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' mediastream:; img-src 'self' data:;" />
+    <title>Weyv</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="stage" id="stage">
+      <div class="backdrop" aria-hidden="true"></div>
+      <div class="artfield" id="artfield" aria-hidden="true"></div>
+      <canvas id="canvas"></canvas>
+
+      <footer class="track" id="track">
+        <img class="track__art" id="trackArt" alt="" />
+        <span class="track__text">
+          <span class="track__line track__line--title"><span id="trackTitle"></span></span>
+          <span class="track__line track__line--artist"><span id="trackArtist"></span></span>
+        </span>
+      </footer>
+
+      <div class="controls" id="controls">
+        <button type="button" class="chip" data-action="style" title="Change visualizer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 14v5M9.5 8v11M14.5 4v15M19 11v8" />
+          </svg>
+        </button>
+        <button type="button" class="chip" data-action="theme" title="Change colours">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 4a8 8 0 0 1 0 16" fill="currentColor" stroke="none" />
+          </svg>
+        </button>
+        <button type="button" class="chip" data-action="layer" title="Switch between desktop and always-on-top">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="13" height="10" rx="2" />
+            <rect x="8" y="10" width="13" height="10" rx="2" />
+          </svg>
+        </button>
+        <button type="button" class="chip" data-action="settings" title="Open settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2" />
+            <path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" />
+          </svg>
+        </button>
+        <button type="button" class="chip chip--quiet" data-action="hide" title="Hide (Ctrl+Alt+M brings it back)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" class="grip" id="grip" title="Drag to resize" aria-label="Resize">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M11 4L4 11M11 8l-3 3" /></svg>
+      </button>
+
+      <div class="toast" id="toast" aria-live="polite"></div>
+    </div>
+
+    <script src="../shared/presets.js"></script>
+    <script src="pcm-analyser.js"></script>
+    <script src="audio.js"></script>
+    <script src="visualizers.js"></script>
+    <script src="../shared/cover-palette.js"></script>
+    <script src="renderer.js"></script>
+  </body>
+</html>

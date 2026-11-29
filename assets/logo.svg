@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="440 80 1120 500" width="1120" height="500">
+  <defs>
+    <linearGradient id="weyv" x1="446" y1="0" x2="1553" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8a1cf8" />
+      <stop offset="0.5" stop-color="#2b7cff" />
+      <stop offset="1" stop-color="#00e9fb" />
+    </linearGradient>
+  </defs>
+  <path d="M506 289 H582 C660 289 690 508 772 508 C860 508 900 152 1000 152 C1100 152 1140 508 1228 508 C1310 508 1340 289 1418 289 H1494"
+    fill="none" stroke="url(#weyv)" stroke-width="118" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

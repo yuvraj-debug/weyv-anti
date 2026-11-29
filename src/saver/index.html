@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' mediastream:; img-src 'self' data:;" />
+    <title>Weyv Screen Saver</title>
+    <link rel="stylesheet" href="saver.css" />
+  </head>
+  <body>
+    <div class="artfield" id="artfield" aria-hidden="true"></div>
+    <canvas id="canvas"></canvas>
+
+    <div class="clock" id="clock">
+      <span class="clock__time" id="clockTime"></span>
+      <span class="clock__date" id="clockDate"></span>
+    </div>
+
+    <footer class="track" id="track">
+      <img class="track__art" id="trackArt" alt="" />
+      <div class="track__text">
+        <span class="track__title" id="trackTitle"></span>
+        <span class="track__artist" id="trackArtist"></span>
+        <span class="track__source" id="trackSource"></span>
+      </div>
+    </footer>
+
+    <p class="hint" id="hint">Move the mouse or press a key to wake</p>
+
+    <script src="../shared/presets.js"></script>
+    <script src="../renderer/pcm-analyser.js"></script>
+    <script src="../renderer/audio.js"></script>
+    <script src="../renderer/visualizers.js"></script>
+    <script src="scenes.js"></script>
+    <script src="saver.js"></script>
+  </body>
+</html>

@@ -1,0 +1,1905 @@
+:root {
+  --bg: #0a0a0f;
+  --surface: #121219;
+  --surface-2: #16161f;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --text: #f2f3f7;
+  --muted: rgba(242, 243, 247, 0.52);
+  --faint: rgba(242, 243, 247, 0.34);
+  --accent: #a855f7;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* ----------------------------------------------------------------- titlebar */
+
+.titlebar {
+  -webkit-app-region: drag;
+  height: 46px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 16px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
+}
+
+.titlebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The Weyv wave, from assets/logo.svg. */
+.mark {
+  width: 30px;
+  height: 14px;
+  filter: drop-shadow(0 0 6px rgba(43, 124, 255, 0.45));
+}
+
+.titlebar__name {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.titlebar__badge {
+  margin-left: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.titlebar__actions {
+  -webkit-app-region: no-drag;
+  display: flex;
+  height: 100%;
+}
+
+.winbtn {
+  width: 46px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.winbtn svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.winbtn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+.winbtn--close:hover {
+  background: #d93a3a;
+  color: #fff;
+}
+
+/* -------------------------------------------------------------------- shell */
+
+.shell {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 188px minmax(0, 1fr) 316px;
+}
+
+/* --------------------------------------------------------------------- rail */
+
+.rail {
+  border-right: 1px solid var(--line);
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.rail__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+  transition: background 130ms ease, color 130ms ease;
+}
+
+/* Community link, pinned to the bottom of the rail. */
+.rail__item--discord {
+  margin-top: auto;
+  text-decoration: none;
+}
+
+.rail__item--discord:hover {
+  color: #8f9cff;
+}
+
+/* Weyv Pro card at the foot of the rail, above Discord, which then sits right under it. */
+.railpro {
+  margin-top: auto;
+  margin-bottom: 8px;
+  padding: 13px 12px 10px;
+  display: grid;
+  gap: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  border-radius: 12px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 16%, transparent), color-mix(in srgb, var(--accent) 3%, transparent) 70%);
+}
+
+.railpro[hidden] {
+  display: none;
+}
+
+.railpro:not([hidden]) ~ .rail__item--discord {
+  margin-top: 0;
+}
+
+.railpro__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+}
+
+.railpro__head svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: color-mix(in srgb, var(--accent) 70%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.railpro__text {
+  margin: 5px 0 12px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+/* The one strong action: solid accent, not the outlined dashboard button. */
+.railpro__buy {
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent);
+  transition: filter 130ms ease, transform 130ms ease;
+}
+
+.railpro__buy:hover {
+  filter: brightness(1.12);
+}
+
+.railpro__buy:active {
+  transform: translateY(1px);
+}
+
+/* The trial, quieter: a text link under the button. */
+.railpro__link {
+  margin-top: 7px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: color 130ms ease;
+}
+
+.railpro__link:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.railpro__link[hidden] {
+  display: none;
+}
+
+.railpro__buy:disabled,
+.railpro__link:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.rail__item[hidden] {
+  display: none;
+}
+
+.rail__item svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rail__item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+}
+
+.rail__item.is-active {
+  background: rgba(255, 255, 255, 0.085);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* A feature that works but is still settling. */
+.beta {
+  margin-left: auto;
+  padding: 1px 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+
+/* The rail is narrow; the label must stay on one line beside the pill. */
+.rail__item span {
+  white-space: nowrap;
+}
+
+.rail__item .beta {
+  margin-left: auto;
+  padding: 0 5px;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+.panel__title .beta {
+  margin-left: 8px;
+  vertical-align: 1px;
+}
+
+/* ------------------------------------------------------------------ content */
+
+.content {
+  overflow-y: auto;
+  padding: 24px 28px 40px;
+}
+
+.content::-webkit-scrollbar {
+  width: 10px;
+}
+
+.content::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.10);
+  border-radius: 99px;
+  border: 3px solid var(--bg);
+}
+
+.panel__title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 6px;
+}
+
+.panel__title:not(:first-child) {
+  margin-top: 30px;
+}
+
+.panel__hint {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  margin-bottom: 14px;
+  max-width: 62ch;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+/* -------------------------------------------------------------- style tiles */
+
+.styles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+  gap: 12px;
+}
+
+.tile {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.tile:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+}
+
+.tile:active {
+  transform: scale(0.985);
+}
+
+.tile.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 8px 24px -12px var(--accent);
+}
+
+.tile canvas {
+  display: block;
+  width: 100%;
+  height: 74px;
+  border-radius: 9px;
+  background: #07070b;
+}
+
+.tile__name {
+  display: block;
+  margin-top: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Full-screen previews: shaped like the display they stand in for. */
+.styles--stage {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+/* Buttons centre their content; keep the previews in a row level. */
+.styles--stage .tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.styles--stage canvas {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.tile__hint {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/*
+ * A widget's own choice of look, as live tiles (features.js pickTiles). Each
+ * preview sits on a stand-in wallpaper, since most widgets draw on nothing.
+ */
+.styles--pick {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  max-width: 900px;
+}
+
+.styles--wide {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+}
+
+.styles--pick .tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.tile__stage {
+  position: relative;
+  width: 100%;
+  height: 104px;
+  border-radius: 9px;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 90% at 18% 20%, #3b2a6b 0%, rgba(0, 0, 0, 0) 60%),
+    radial-gradient(80% 80% at 85% 90%, #1d4a6b 0%, rgba(0, 0, 0, 0) 62%),
+    linear-gradient(150deg, #1a1726, #0b0d14);
+}
+
+.styles--wide .tile__stage {
+  height: 132px;
+}
+
+.tile .tile__stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: none;
+}
+
+/* An information card in a tile: at the widget's real size, shrunk to fit. */
+.tile__stage .icard {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--box-w, 300px);
+  height: var(--box-h, 200px);
+  transform: translate(-50%, -50%) scale(var(--fit, 0.3));
+  pointer-events: none;
+}
+
+.tile__stage .icard.is-glass {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+}
+
+/* ----------------------------------------------------------------- swatches */
+
+/* Seven fixed columns keeps every theme on one row at any window width. */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* The saver adds a "same as widget" chip, so it needs one more column. */
+.swatches--saver {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.swatch {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  padding: 6px 6px 7px;
+  cursor: pointer;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.swatch:hover {
+  border-color: var(--line-strong);
+}
+
+.swatch:active {
+  transform: scale(0.96);
+}
+
+.swatch.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.swatch__chip {
+  display: block;
+  height: 26px;
+  border-radius: 7px;
+  background: #222;
+}
+
+.swatch__name {
+  display: block;
+  margin-top: 6px;
+  font-size: 10.5px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.accent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.accent[hidden] {
+  display: none;
+}
+
+.accent__label {
+  flex: 1;
+  font-size: 13px;
+}
+
+.accent__input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 52px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.accent__input::-webkit-color-swatch-wrapper {
+  padding: 3px;
+}
+
+.accent__input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 5px;
+}
+
+.accent__value {
+  width: 8ch;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------- saver custom palette */
+
+.palette {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.palette[hidden] {
+  display: none;
+}
+
+/* The gradient exactly as the scenes will sample it. */
+.palette__bar {
+  height: 22px;
+  border-radius: 8px;
+}
+
+.palette__stops {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.palette__stop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.palette__stops .button {
+  margin-left: auto;
+}
+
+/* ------------------------------------------------------------------- fields */
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 13px 15px 15px;
+}
+
+.field__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 9px;
+  font-size: 13px;
+}
+
+.field__head output {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.field__hint {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--faint);
+  line-height: 1.45;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 3px solid var(--accent);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  transition: transform 120ms ease;
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+/* ------------------------------------------------------------------ toggles */
+
+.toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 140ms ease;
+}
+
+.toggle:hover {
+  border-color: var(--line-strong);
+}
+
+/*
+ * The checkbox is hidden but still focused when the label is clicked, and a
+ * focused element gets scrolled into view. It must therefore be positioned
+ * against its own toggle: with no positioned ancestor it anchors to the
+ * document instead, and focusing it scrolls the whole page away — which the
+ * wheel cannot undo, because body is overflow:hidden.
+ */
+.toggle input {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  width: 36px;
+  height: 20px;
+  margin: -10px 0 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The control is invisible, so the track has to show the focus ring. */
+.toggle input:focus-visible + .toggle__track {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.toggle__track {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 160ms ease;
+}
+
+.toggle__track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 160ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.toggle input:checked + .toggle__track {
+  background: var(--accent);
+}
+
+.toggle input:checked + .toggle__track::after {
+  transform: translateX(16px);
+}
+
+.toggle__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toggle__text strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.toggle__text em {
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+/* -------------------------------------------------------------- cards, segs */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 11px;
+}
+
+.cards--list {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 13px 15px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.card:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+}
+
+.card.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.card strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.card span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--faint);
+  line-height: 1.45;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  gap: 3px;
+}
+
+.segmented--wrap {
+  flex-wrap: wrap;
+}
+
+.segmented button {
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 15px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 130ms ease, color 130ms ease;
+}
+
+.segmented button:hover {
+  color: var(--text);
+}
+
+.segmented button.is-active {
+  background: rgba(255, 255, 255, 0.11);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------- button */
+
+.button {
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 9px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 130ms ease, border-color 130ms ease;
+}
+
+.button:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.button--danger:hover {
+  background: rgba(217, 58, 58, 0.16);
+  border-color: rgba(217, 58, 58, 0.55);
+  color: #ff9a9a;
+}
+
+/* -------------------------------------------------------------------- meter */
+
+.meter {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 14px 15px;
+  margin-bottom: 18px;
+}
+
+.meter__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.meter__status {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.meter__rate {
+  font-size: 11.5px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.meter__track {
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.meter__fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), #fff);
+  transition: width 70ms linear;
+}
+
+.meter__scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+/* -------------------------------------------------------------------- facts */
+
+.facts {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 15px;
+  font-size: 12.5px;
+}
+
+.facts > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  color: var(--text);
+  text-align: right;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+kbd {
+  font-family: inherit;
+  font-size: 11.5px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ------------------------------------------------------------------ preview */
+
+.preview {
+  border-left: 1px solid var(--line);
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: rgba(255, 255, 255, 0.012);
+}
+
+/* A hint of wallpaper behind the card, so the surface slider means something. */
+.preview__frame {
+  border-radius: 18px;
+  padding: 22px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(90% 80% at 25% 15%, rgba(99, 102, 241, 0.30), rgba(0, 0, 0, 0) 60%),
+    radial-gradient(80% 70% at 85% 80%, rgba(217, 70, 239, 0.24), rgba(0, 0, 0, 0) 62%),
+    linear-gradient(160deg, #1c1b2a, #0d0d14);
+  border: 1px solid var(--line);
+}
+
+/* Matches the widget: nothing but the artwork unless a backdrop is turned on. */
+.preview__card {
+  position: relative;
+  width: 232px;
+  height: 232px;
+  transition: width 180ms ease, height 180ms ease;
+}
+
+.preview__backdrop {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  opacity: var(--backdrop, 0);
+  background:
+    radial-gradient(130% 110% at 50% -10%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02) 42%, rgba(255, 255, 255, 0) 68%),
+    linear-gradient(165deg, rgba(20, 20, 28, 0.86) 0%, rgba(10, 10, 15, 0.95) 100%);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: opacity 260ms ease;
+}
+
+.preview__backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120% 100% at 50% 110%, var(--tint, rgba(76, 46, 140, 0.38)), rgba(0, 0, 0, 0) 72%);
+  transition: background 420ms ease;
+}
+
+.preview__card canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 7px rgba(0, 0, 0, 0.5));
+}
+
+
+.preview__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.preview__facts > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.preview__facts span {
+  color: var(--muted);
+}
+
+.preview__facts strong {
+  font-weight: 600;
+}
+
+/* ------------------------------------------------- now playing, in preview */
+
+/* Mirrors the widget's own now-playing treatment so the preview stays honest. */
+.preview__card .artfield {
+  position: absolute;
+  inset: -6%;
+  opacity: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(26px) saturate(1.35);
+  transform: scale(1.06);
+  transition: opacity 700ms ease;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(60% 60% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 78%);
+  mask-image: radial-gradient(60% 60% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 78%);
+}
+
+.preview__card .artfield.is-visible {
+  opacity: 0.34;
+}
+
+.preview__card .track {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 11px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity 320ms ease, transform 320ms ease;
+  pointer-events: none;
+}
+
+.preview__card .track.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.preview__card .track__art {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 7px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.preview__card .track__art[hidden] {
+  display: none;
+}
+
+.preview__card .track__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.preview__card .track__line {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.preview__card .track__line--title {
+  font-size: 11px;
+  font-weight: 650;
+  color: #fff;
+}
+
+.preview__card .track__line--artist {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+/* Card layouts inside the preview, mirroring the widget's own. */
+.preview__card .track--centered {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.preview__card .track--centered .track__art {
+  width: 36px;
+  height: 36px;
+}
+
+.preview__card .track--centered .track__text {
+  align-items: center;
+}
+
+.preview__card .track--cover .track__art {
+  width: 42px;
+  height: 42px;
+}
+
+.preview__card .track--cover .track__line--title {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.preview__card .track--text .track__art {
+  display: none;
+}
+
+.fields--spaced {
+  margin-top: 14px;
+}
+
+/* -------------------------------------------------------------------- clock */
+
+/*
+ * A stand-in wallpaper, so the preview shows how the clock sits on an image
+ * rather than on the dashboard's flat panel.
+ */
+.clockpreview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 190px;
+  margin-top: 14px;
+  padding: 24px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background:
+    radial-gradient(90% 90% at 18% 20%, #3b2a6b 0%, rgba(0, 0, 0, 0) 60%),
+    radial-gradient(80% 80% at 85% 90%, #1d4a6b 0%, rgba(0, 0, 0, 0) 62%),
+    linear-gradient(150deg, #1a1726, #0b0d14);
+}
+
+.clocktiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 10px;
+}
+
+.clocktile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.clocktile:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+}
+
+.clocktile.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* Each tile shows the real face, shrunk. */
+.clocktile__face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 78px;
+  border-radius: 9px;
+  background: #0b0b12;
+  overflow: hidden;
+}
+
+.clocktile__name {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.segmented--spaced {
+  margin-top: 12px;
+}
+
+/* The lyrics preview: the widget's own view on a stand-in wallpaper. */
+.lyricspreview {
+  position: relative;
+  height: 200px;
+  margin-top: 14px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background:
+    radial-gradient(90% 90% at 18% 20%, #3b2a6b 0%, rgba(0, 0, 0, 0) 60%),
+    radial-gradient(80% 80% at 85% 90%, #1d4a6b 0%, rgba(0, 0, 0, 0) 62%),
+    linear-gradient(150deg, #1a1726, #0b0d14);
+}
+
+.lyricstile__face {
+  position: relative;
+}
+
+.wcard__stage--lyrics {
+  position: relative;
+}
+
+.panel__hint--foot {
+  margin-top: 22px;
+}
+
+/* ------------------------------------------------------------------ widgets */
+
+/* Pages without the live visualizer beside them get its column back. */
+.shell--wide {
+  grid-template-columns: 188px minmax(0, 1fr);
+}
+
+.widgets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  max-width: 900px;
+}
+
+.wcard {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.wcard:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+
+/* The same stand-in wallpaper as the clock preview, so each widget is shown on a desktop. */
+.wcard__stage {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 90% at 18% 20%, #3b2a6b 0%, rgba(0, 0, 0, 0) 60%),
+    radial-gradient(80% 80% at 85% 90%, #1d4a6b 0%, rgba(0, 0, 0, 0) 62%),
+    linear-gradient(150deg, #1a1726, #0b0d14);
+}
+
+.wcard__stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.wcard__body {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 10px;
+  padding: 13px 15px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.wcard__name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* The card's own switch: the toggle control without the row around it. */
+.wcard__switch {
+  align-self: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.wcard__switch input {
+  left: 0;
+}
+
+.wcard__state {
+  align-self: center;
+  padding: 1px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--faint);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.wcard__state.is-on {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--text);
+}
+
+.wcard__meta {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* The way back from a widget's own page to the grid. */
+.crumb {
+  margin-bottom: 26px;
+}
+
+.crumb__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 8px -6px;
+  padding: 4px 10px 4px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 130ms ease, color 130ms ease;
+}
+
+.crumb__back:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+}
+
+.crumb__back svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.crumb__title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.crumb + .panel__title {
+  margin-top: 0;
+}
+
+.preview[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ updates */
+
+.button--primary {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.button--primary:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+.button[hidden] {
+  display: none;
+}
+
+/* Sits in the titlebar on every page once a new version has downloaded. */
+.updatepill {
+  -webkit-app-region: no-drag;
+  margin-left: auto;
+  margin-right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 130ms ease;
+}
+
+.updatepill:hover {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.updatepill[hidden] {
+  display: none;
+}
+
+.updatepill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+/* ------------------------------------------------------------ new widgets */
+
+/* Live previews for Environments, Living wallpaper, Screen glow, Span, Fluid. */
+.scenepreview {
+  position: relative;
+  height: 220px;
+  margin-top: 14px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #05060a;
+}
+
+/* The box visualizers draw on nothing, like on the wallpaper. */
+.scenepreview--box {
+  height: 280px;
+}
+
+.scenepreview--wide {
+  height: 180px;
+  background:
+    radial-gradient(90% 90% at 18% 20%, #2a2147 0%, rgba(0, 0, 0, 0) 60%),
+    linear-gradient(150deg, #13121c, #0b0d14);
+}
+
+.scenepreview--picture {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  max-height: 340px;
+}
+
+.scenepreview--touch {
+  cursor: crosshair;
+  background:
+    radial-gradient(90% 90% at 18% 20%, #3b2a6b 0%, rgba(0, 0, 0, 0) 60%),
+    radial-gradient(80% 80% at 85% 90%, #1d4a6b 0%, rgba(0, 0, 0, 0) 62%),
+    linear-gradient(150deg, #1a1726, #0b0d14);
+}
+
+.scenepreview canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.scenepreview__caption {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  right: 14px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+
+.cards--moods {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.row[hidden],
+.fields[hidden],
+.segmented[hidden] {
+  display: none;
+}
+
+.textfields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.textfield {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.textfields .textfield {
+  margin-top: 0;
+}
+
+.textfield--short {
+  max-width: 200px;
+}
+
+.textfield input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.textfield input:focus {
+  border-color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------- pro */
+
+/* Beside the update pill, on every page, until Pro is unlocked. */
+.propill {
+  -webkit-app-region: no-drag;
+  margin-left: auto;
+  margin-right: 10px;
+  padding: 5px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 130ms ease, border-color 130ms ease;
+}
+
+.propill--vip {
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(168, 85, 247, 0.22));
+  color: #fef08a;
+  text-shadow: 0 0 8px rgba(250, 204, 21, 0.4);
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.2);
+  letter-spacing: 0.04em;
+  padding: 4px 13px;
+  cursor: default;
+}
+
+.propill:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.propill[hidden] {
+  display: none;
+}
+
+.updatepill:not([hidden]) + .propill {
+  margin-left: 0;
+}
+
+.clocktile__pro {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.clocktile__pro[hidden] {
+  display: none;
+}
+
+.wcard__state--pro {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--text);
+}
+
+/* Top of a Pro widget's page without Pro. */
+.prolock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.prolock[hidden] {
+  display: none;
+}
+
+.prolock__text {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+}
+
+.prolock__text span {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* Controls dim; the live previews stay bright, since they are the pitch. */
+.panel > .is-locked:not(.scenepreview) {
+  opacity: 0.45;
+  filter: saturate(0.6);
+}
+
+#proFree[hidden],
+#proOwned[hidden] {
+  display: none;
+}
+
+/* --------------------------------------------- information widget previews */
+
+/* The info card sits over a glow canvas, sized like the widget's own box. */
+.infopreview canvas,
+.wcard__stage--info canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.infopreview .icard {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100%, var(--box-w, 420px));
+  height: min(100%, var(--box-h, 150px));
+}
+
+.wcard__stage--info {
+  position: relative;
+}
+
+/* At the widget's real size, shrunk to fit the tile (see more.js). */
+.wcard__stage--info .icard {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--box-w, 300px);
+  height: var(--box-h, 200px);
+  transform: translate(-50%, -50%) scale(var(--fit, 0.5));
+  pointer-events: none;
+}
+
+.weathersearch {
+  align-items: flex-end;
+}
+
+.weathersearch .textfield {
+  flex: 1;
+}
+
+/* -------------------------------------------------------------- mood sync */
+
+.moodpreview {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 16px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.moodpreview__cover {
+  grid-row: span 2;
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  background: #11131c center / cover no-repeat;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.4);
+}
+
+.moodpreview__swatches {
+  display: flex;
+  gap: 8px;
+}
+
+.moodpreview__swatches span {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.wcard__stage--mood {
+  gap: 10px;
+}
+
+.wcard__stage--mood span {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: 0 0 18px currentColor;
+}
+
+/* ---------------------------------------------------------------- profiles */
+
+.profiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+  max-width: 900px;
+}
+
+.profiles__none {
+  grid-column: 1 / -1;
+  padding: 18px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.profile.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 8px 24px -12px var(--accent);
+}
+
+.profile__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Reads as a title until it is hovered or typed in. */
+.profile__name {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  margin-left: -8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  outline: none;
+}
+
+.profile__name:hover {
+  border-color: var(--line-strong);
+}
+
+.profile__name:focus {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.profile__badge {
+  flex: none;
+  padding: 2px 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.profile__badge[hidden] {
+  display: none;
+}
+
+.profile__meta {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.profile__rules {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 10px;
+}
+
+.profile__field {
+  margin-top: 0;
+  min-width: 0;
+}
+
+.profile__field input {
+  color-scheme: dark;
+}
+
+.profile__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.profile__actions .button {
+  padding: 7px 12px;
+}
+
+/* Headings inside a row that can be hidden still need their gap from above. */
+#vinylSetupRow > .panel__title:first-child {
+  margin-top: 30px;
+}
+
+#vinylDeckRow {
+  margin-top: 16px;
+}
